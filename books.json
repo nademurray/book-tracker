@@ -1,6 +1,34 @@
 {
-  "last_updated": "2026-10-14",
+  "last_updated": "2026-10-23",
   "books": [
+    {
+      "id": "ov17de",
+      "title": "Les mauvais anges",
+      "author": "Éric Jourdan",
+      "date_finished": "2026-10-23",
+      "rating": 5,
+      "language": "fr",
+      "original_language": "fr",
+      "genre": [
+        "Roman"
+      ],
+      "themes": [
+        "Love (pure love",
+        "first love",
+        "inescapable love)",
+        "Violence"
+      ],
+      "mood": "Sensual, violent, tender, tragic",
+      "notes": "Jourdan's style maximizes sensuality with no sentimentality. Critics compared the love story in the novel to mythic, tragic love stories as do the protagonists themselves. Beautiful passages. Worth re-reading.",
+      "warnings": "Don't expect an American happy ending.",
+      "series": null,
+      "series_position": null,
+      "would_recommend": true,
+      "cover_url": null,
+      "google_books_id": null,
+      "isbn": null,
+      "added_on": "2026-10-23"
+    },
     {
       "id": "gpy78t",
       "title": "Une éducation libertine",
