@@ -1,6 +1,33 @@
 {
-  "last_updated": "2026-10-28",
+  "last_updated": "2026-11-14",
   "books": [
+    {
+      "id": "kym910",
+      "title": "L'Amour brut",
+      "author": "Éric Jourdan",
+      "date_finished": "2026-11-14",
+      "rating": 5,
+      "language": "fr",
+      "original_language": "fr",
+      "genre": [
+        "Roman"
+      ],
+      "themes": [
+        "L'amour",
+        "l'amitié",
+        "l'adolescence"
+      ],
+      "mood": "Steamy, combative, presented as matter of fact",
+      "notes": "Unapologetic account of one young man's love life, with steamy sex scenes in the second half of the novel.",
+      "warnings": "Typically French ending.",
+      "series": null,
+      "series_position": null,
+      "would_recommend": true,
+      "cover_url": null,
+      "google_books_id": "EVbfNAAACAAJ",
+      "isbn": null,
+      "added_on": "2026-11-14"
+    },
     {
       "id": "4jv6ys",
       "title": "Lisières du corps",
