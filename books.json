@@ -1,6 +1,32 @@
 {
-  "last_updated": "2026-11-14",
+  "last_updated": "2026-12-05",
   "books": [
+    {
+      "id": "6mwooi",
+      "title": "La première phrase du premier livre",
+      "author": "Philippe Besson",
+      "date_finished": "2026-12-05",
+      "rating": 5,
+      "language": "fr",
+      "original_language": "fr",
+      "genre": [
+        "Autobiographie"
+      ],
+      "themes": [
+        "L'adolescence",
+        "le processus de devenir écrivain"
+      ],
+      "mood": "Straightforward",
+      "notes": "Great counterpoint to Yves Navarre's Biographie, similar in that they both share the real life that influenced their novels, contrasting in style and emotional intensity. Besson's plain style evokes reflection, whereas Navarre's poetic style moves the reader emotionally and provokes feelings and questions.",
+      "warnings": "Besson seems reserved here, so much remains unwritten, unspoken the reader wonders about. Limited candor.",
+      "series": null,
+      "series_position": null,
+      "would_recommend": true,
+      "cover_url": null,
+      "google_books_id": null,
+      "isbn": null,
+      "added_on": "2026-12-05"
+    },
     {
       "id": "kym910",
       "title": "L'Amour brut",
