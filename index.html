@@ -1,852 +1,787 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#1e2d3d">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#12161c">
+  <meta name="color-scheme" content="dark light">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>BookTracker</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+    /* ── Themes ─────────────────────────────────────────────── */
+    :root, [data-theme="dark"] {
+      --bg: #12161c;
+      --surface: #1b212a;
+      --surface-2: #242c37;
+      --header: #161b22;
+      --text: #ede7dd;
+      --muted: #9aa3ae;
+      --faint: #6b7480;
+      --border: #2f3946;
+      --accent: #e8915f;
+      --accent-ink: #1d130c;
+      --accent-soft: rgba(232,145,95,0.14);
+      --gold: #f2b84b;
+      --danger: #f07167;
+      --danger-soft: rgba(240,113,103,0.14);
+      --ok: #7fd1a1;
+      --ok-soft: rgba(127,209,161,0.13);
+      --shadow: 0 10px 30px rgba(0,0,0,0.45);
+      color-scheme: dark;
+    }
+    [data-theme="light"] {
+      --bg: #ece5d9;
+      --surface: #f8f4ec;
+      --surface-2: #e2d9ca;
+      --header: #1e2d3d;
+      --text: #1f2630;
+      --muted: #5b6470;
+      --faint: #8b8f94;
+      --border: #d3c8b6;
+      --accent: #b4552a;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(180,85,42,0.12);
+      --gold: #c98a12;
+      --danger: #c0392b;
+      --danger-soft: rgba(192,57,43,0.10);
+      --ok: #2f7d4f;
+      --ok-soft: rgba(47,125,79,0.10);
+      --shadow: 0 10px 30px rgba(40,30,20,0.18);
+      color-scheme: light;
+    }
     :root {
-      --bg: #faf8f4;
-      --surface: #ffffff;
-      --navy: #1e2d3d;
-      --accent: #c4714a;
-      --accent-light: #f4ede8;
-      --text: #2c2c2c;
-      --muted: #8a8a8a;
-      --border: #e8e4df;
-      --font-serif: 'Fraunces', serif;
-      --font-sans: 'DM Sans', sans-serif;
-      --radius: 12px;
-      --radius-sm: 8px;
+      --font-serif: 'Fraunces', Georgia, serif;
+      --font-sans: 'DM Sans', system-ui, sans-serif;
+      --radius: 14px;
+      --radius-sm: 10px;
       --nav-h: 64px;
       --header-h: 56px;
     }
 
     html, body {
-      height: 100%;
       background: var(--bg);
       color: var(--text);
       font-family: var(--font-sans);
       font-size: 16px;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
-      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
     }
+    body { min-height: 100dvh; }
+    button { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-    /* ── Header ── */
+    /* ── Header ─────────────────────────────────────────────── */
     #app-header {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      height: var(--header-h);
-      background: var(--navy);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 16px;
+      position: fixed; top: 0; left: 0; right: 0;
+      height: calc(var(--header-h) + env(safe-area-inset-top));
+      padding: env(safe-area-inset-top) 8px 0 16px;
+      background: var(--header);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
       z-index: 200;
     }
-    .app-name {
-      font-family: var(--font-serif);
-      font-weight: 600;
-      font-size: 20px;
-      color: #fff;
-      letter-spacing: -0.3px;
+    .app-name { font-family: var(--font-serif); font-weight: 700; font-size: 21px; color: #f3ede4; letter-spacing: -0.3px; display: flex; align-items: center; gap: 8px; }
+    .app-name .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); display: inline-block; }
+    .badge { font-family: var(--font-sans); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 99px; background: var(--accent); color: var(--accent-ink); }
+    .icon-btn {
+      background: none; border: none; cursor: pointer; color: rgba(243,237,228,0.75);
+      min-width: 44px; min-height: 44px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
     }
-    #settings-btn {
-      background: none;
-      border: none;
-      color: rgba(255,255,255,0.7);
-      cursor: pointer;
-      padding: 8px;
-      border-radius: 50%;
-      min-width: 44px;
-      min-height: 44px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: color 0.15s, background 0.15s;
-    }
-    #settings-btn:hover { color: #fff; background: rgba(255,255,255,0.1); }
+    .icon-btn:active { background: rgba(255,255,255,0.08); }
 
-    /* ── Layout ── */
+    #mode-bar {
+      position: fixed; left: 0; right: 0; top: calc(var(--header-h) + env(safe-area-inset-top));
+      z-index: 150; font-size: 13px; line-height: 1.35;
+      padding: 8px 16px; background: var(--accent-soft); color: var(--text);
+      border-bottom: 1px solid var(--border); display: none; text-align: center;
+    }
+    #mode-bar.visible { display: block; }
+    #mode-bar button { background: none; border: none; color: var(--accent); font-weight: 600; cursor: pointer; text-decoration: underline; padding: 0 2px; }
+
+    /* ── Layout ─────────────────────────────────────────────── */
     #main-content {
-      padding-top: var(--header-h);
-      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom));
+      padding-top: calc(var(--header-h) + env(safe-area-inset-top) + var(--bar-h, 0px));
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px);
       min-height: 100dvh;
     }
-
     .screen { display: none; }
     .screen.active { display: block; }
+    .page { padding: 18px 16px 28px; max-width: 560px; margin: 0 auto; }
+    .page-title { font-family: var(--font-serif); font-size: 28px; font-weight: 700; letter-spacing: -0.4px; margin-bottom: 16px; }
+    .page-sub { color: var(--muted); font-size: 14px; margin: -10px 0 16px; }
 
-    /* ── Bottom Nav ── */
+    /* ── Bottom nav ─────────────────────────────────────────── */
     #bottom-nav {
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-      height: var(--nav-h);
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      display: flex;
-      z-index: 200;
+      position: fixed; bottom: 0; left: 0; right: 0;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom));
       padding-bottom: env(safe-area-inset-bottom);
+      background: var(--header); border-top: 1px solid var(--border);
+      display: flex; z-index: 200;
     }
     .nav-tab {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: var(--muted);
-      font-family: var(--font-sans);
-      font-size: 11px;
-      font-weight: 500;
-      transition: color 0.15s;
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      background: none; border: none; cursor: pointer; color: #8c96a2; font-size: 12px; font-weight: 500;
     }
+    .nav-tab svg { width: 23px; height: 23px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .nav-tab.active { color: var(--accent); }
-    .nav-tab svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; }
-
-    /* Settings hides nav */
+    [data-theme="light"] .nav-tab.active { color: #f0a27a; }
     .nav-hidden #bottom-nav { display: none; }
-    .nav-hidden #main-content { padding-bottom: 0; }
 
-    /* ── Page wrapper ── */
-    .page {
-      padding: 20px 16px 32px;
-      max-width: 480px;
-      margin: 0 auto;
-    }
-    .page-title {
-      font-family: var(--font-serif);
-      font-size: 26px;
-      font-weight: 600;
-      color: var(--navy);
-      margin-bottom: 20px;
-      letter-spacing: -0.4px;
-    }
-
-    /* ── Forms ── */
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 16px;
-    }
-    label {
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text);
-    }
-    input[type="text"],
-    input[type="password"],
-    input[type="number"],
-    textarea,
-    select {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-sm);
-      background: var(--surface);
-      font-family: var(--font-sans);
-      font-size: 16px;
-      color: var(--text);
-      outline: none;
-      transition: border-color 0.15s;
-      -webkit-appearance: none;
-      appearance: none;
-    }
-    input:focus, textarea:focus, select:focus {
-      border-color: var(--navy);
-    }
-    textarea {
-      resize: vertical;
-      min-height: 80px;
-      line-height: 1.5;
-    }
-    select {
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238a8a8a' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 12px center;
-      padding-right: 36px;
-    }
-
-    /* ── Buttons ── */
-    .btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 14px 20px;
-      border: none;
-      border-radius: var(--radius-sm);
-      font-family: var(--font-sans);
-      font-size: 15px;
-      font-weight: 500;
-      cursor: pointer;
+    /* ── Forms ──────────────────────────────────────────────── */
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    label, .label { font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: .01em; }
+    .req { color: var(--accent); }
+    .hint { font-size: 12.5px; color: var(--faint); line-height: 1.4; }
+    .hint a { color: var(--accent); }
+    input[type="text"], input[type="password"], input[type="number"], input[type="date"], input[type="month"], input[type="url"], input[type="search"], textarea, select {
+      width: 100%; padding: 12px 14px;
+      border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+      background: var(--surface); color: var(--text);
+      font-family: var(--font-sans); font-size: 16px; outline: none;
+      transition: border-color .15s;
+      -webkit-appearance: none; appearance: none;
       min-height: 48px;
-      transition: opacity 0.15s, transform 0.1s;
-      text-align: center;
+    }
+    input::placeholder, textarea::placeholder { color: var(--faint); }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    input[type="date"]::-webkit-calendar-picker-indicator, input[type="month"]::-webkit-calendar-picker-indicator { filter: var(--picker-filter, invert(0.85)); cursor: pointer; opacity: .9; }
+    [data-theme="light"] { --picker-filter: none; }
+    textarea { resize: vertical; min-height: 96px; line-height: 1.5; }
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239aa3ae' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 12px center; padding-right: 34px;
+    }
+    .row { display: flex; gap: 10px; }
+    .row > * { flex: 1; min-width: 0; }
+
+    /* ── Buttons ────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 18px; min-height: 48px;
+      border: 1.5px solid transparent; border-radius: var(--radius-sm);
+      font-size: 15px; font-weight: 600; cursor: pointer; text-align: center;
+      transition: transform .1s, opacity .15s;
     }
     .btn:active { transform: scale(0.97); }
-    .btn-primary { background: var(--accent); color: #fff; width: 100%; }
-    .btn-secondary { background: var(--surface); color: var(--navy); border: 1.5px solid var(--border); }
-    .btn-danger { background: #fee2e2; color: #dc2626; }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+    .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); }
+    .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+    .btn-block { width: 100%; }
+    .btn-small { min-height: 38px; padding: 7px 12px; font-size: 14px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      border-radius: 99px; padding: 6px 12px; font-size: 13px; font-weight: 500; cursor: pointer; min-height: 34px;
+    }
+    .chip:active { background: var(--surface-2); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .link-btn { background: none; border: none; color: var(--accent); font-weight: 600; cursor: pointer; padding: 6px 0; font-size: 14px; min-height: 36px; }
 
-    /* ── Banners ── */
-    .error-banner, .success-banner {
-      border-radius: var(--radius-sm);
-      padding: 11px 14px;
-      font-size: 14px;
-      margin-bottom: 16px;
-      display: none;
-      line-height: 1.4;
+    /* ── Banners & toast ───────────────────────────────────── */
+    .banner { border-radius: var(--radius-sm); padding: 11px 14px; font-size: 14px; margin-bottom: 14px; line-height: 1.45; display: none; }
+    .banner.visible { display: block; }
+    .banner.err { background: var(--danger-soft); color: var(--danger); }
+    .banner.ok { background: var(--ok-soft); color: var(--ok); }
+    .banner.info { background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
+    #toast {
+      position: fixed; left: 50%; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px);
+      transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none;
+      background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 99px;
+      font-size: 14px; font-weight: 500; z-index: 400; transition: opacity .2s, transform .2s;
+      max-width: calc(100vw - 32px); text-align: center; box-shadow: var(--shadow);
     }
-    .error-banner { background: #fee2e2; color: #b91c1c; }
-    .success-banner { background: #dcfce7; color: #166534; }
-    .error-banner.visible, .success-banner.visible { display: block; }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* ── Settings Screen ── */
-    .back-btn {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: var(--navy);
-      font-family: var(--font-sans);
-      font-size: 15px;
-      font-weight: 500;
-      padding: 0;
-      margin-bottom: 24px;
-      min-height: 44px;
-    }
-    .back-btn svg { flex-shrink: 0; }
-    .token-wrap { position: relative; }
-    .token-wrap input { padding-right: 56px; }
-    .show-hide-btn {
-      position: absolute;
-      right: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: var(--muted);
-      font-family: var(--font-sans);
-      font-size: 13px;
-      font-weight: 500;
-      padding: 4px 6px;
-      min-height: 36px;
-    }
+    .spinner { width: 18px; height: 18px; border: 2.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; display: inline-block; flex-shrink: 0; }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* ── Add Book Screen ── */
-    .search-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 8px;
+    /* ── Covers ─────────────────────────────────────────────── */
+    .cover {
+      position: relative; flex-shrink: 0; overflow: hidden;
+      border-radius: 4px 6px 6px 4px; background: var(--ph, #3a4452);
+      box-shadow: 0 2px 6px rgba(0,0,0,.35), inset 3px 0 0 rgba(0,0,0,.18);
     }
-    .search-row input { flex: 1; }
-    .fr-toggle {
-      flex-shrink: 0;
-      background: var(--accent-light);
-      border: 1.5px solid var(--accent);
-      border-radius: var(--radius-sm);
-      color: var(--accent);
-      font-family: var(--font-sans);
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      min-height: 48px;
-      min-width: 52px;
-      padding: 0 12px;
-      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .cover .ph {
+      position: absolute; inset: 0; padding: 10% 9%; display: flex; flex-direction: column; justify-content: space-between;
+      color: rgba(255,248,238,.92); font-family: var(--font-serif); overflow: hidden;
     }
-    .fr-toggle.off {
-      background: var(--surface);
-      border-color: var(--border);
-      color: var(--muted);
-    }
+    .cover .ph-t { font-weight: 600; line-height: 1.12; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; word-break: break-word; }
+    .cover .ph-a { font-family: var(--font-sans); opacity: .78; line-height: 1.15; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .cover-xs { width: 40px; height: 58px; } .cover-xs .ph { display: none; }
+    .cover-sm { width: 52px; height: 76px; } .cover-sm .ph { display: none; }
+    .cover-md { width: 100%; aspect-ratio: 2/3; } .cover-md .ph-t { font-size: 13px; } .cover-md .ph-a { font-size: 10px; }
+    .cover-lg { width: 132px; height: 198px; } .cover-lg .ph-t { font-size: 17px; } .cover-lg .ph-a { font-size: 12px; }
 
-    .search-results {
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-sm);
-      margin-bottom: 16px;
-      overflow: hidden;
-      display: none;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    /* ── Add: search ───────────────────────────────────────── */
+    .search-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 18px; }
+    .search-row { display: flex; gap: 8px; }
+    .search-row input { flex: 1; min-width: 0; }
+    .sq-btn {
+      flex-shrink: 0; min-width: 48px; min-height: 48px; border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text);
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
-    .search-results.visible { display: block; }
-    .search-result-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 14px;
-      cursor: pointer;
-      border-bottom: 1px solid var(--border);
-      transition: background 0.1s;
+    .sq-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; }
+    .search-opts { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+    .toggle { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13.5px; color: var(--muted); user-select: none; }
+    .toggle input { position: absolute; opacity: 0; pointer-events: none; }
+    .toggle .sw { width: 38px; height: 22px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--border); position: relative; transition: background .15s; flex-shrink: 0; }
+    .toggle .sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: transform .15s, background .15s; }
+    .toggle input:checked + .sw { background: var(--accent-soft); border-color: var(--accent); }
+    .toggle input:checked + .sw::after { transform: translateX(16px); background: var(--accent); }
+    .search-status { font-size: 13px; color: var(--muted); margin-top: 10px; display: none; line-height: 1.4; }
+    .search-status.visible { display: flex; gap: 8px; align-items: center; }
+    .search-status.err { color: var(--danger); }
+    .results { margin-top: 10px; display: none; flex-direction: column; gap: 2px; }
+    .results.visible { display: flex; }
+    .result {
+      display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: var(--radius-sm);
+      cursor: pointer; border: 1px solid transparent; background: none; text-align: left; width: 100%;
     }
-    .search-result-item:last-child { border-bottom: none; }
-    .search-result-item:active { background: var(--bg); }
-    .sr-thumb {
-      width: 36px;
-      height: 50px;
-      object-fit: cover;
-      border-radius: 3px;
-      flex-shrink: 0;
-      background: var(--border);
-    }
-    .sr-thumb-placeholder {
-      width: 36px;
-      height: 50px;
-      background: var(--border);
-      border-radius: 3px;
-      flex-shrink: 0;
-    }
-    .sr-info { flex: 1; min-width: 0; }
-    .sr-title {
-      font-weight: 500;
-      font-size: 14px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .sr-author { font-size: 13px; color: var(--muted); }
+    .result:active, .result:hover { background: var(--surface-2); }
+    .r-info { flex: 1; min-width: 0; }
+    .r-title { font-weight: 600; font-size: 15px; line-height: 1.25; }
+    .r-author { font-size: 13.5px; color: var(--muted); }
+    .r-meta { font-size: 12px; color: var(--faint); margin-top: 2px; }
+    .r-src { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); }
 
-    .expander-btn {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-family: var(--font-sans);
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--navy);
-      padding: 6px 0;
-      margin-bottom: 12px;
-      min-height: 44px;
-    }
-    .expander-btn svg {
-      width: 16px; height: 16px;
-      stroke: currentColor; fill: none; stroke-width: 2;
-      transition: transform 0.2s;
-      flex-shrink: 0;
-    }
+    .picked { display: flex; gap: 14px; align-items: flex-start; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; margin-bottom: 16px; }
+    .picked .p-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+
+    /* ── Date field ────────────────────────────────────────── */
+    .seg { display: inline-flex; background: var(--surface-2); border-radius: 99px; padding: 3px; gap: 2px; margin-bottom: 8px; }
+    .seg button { border: none; background: none; border-radius: 99px; padding: 6px 12px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; min-height: 32px; }
+    .seg button.on { background: var(--accent); color: var(--accent-ink); }
+    .date-inputs { display: flex; gap: 8px; align-items: center; }
+    .date-inputs > input { flex: 1; min-width: 0; display: none; }
+    .datefield[data-prec="day"] .d-day, .datefield[data-prec="month"] .d-month, .datefield[data-prec="year"] .d-year { display: block; }
+    .date-note { font-size: 12.5px; color: var(--faint); margin-top: 6px; min-height: 1em; }
+
+    /* ── Stars ──────────────────────────────────────────────── */
+    .star-row { display: flex; gap: 0; }
+    .star-btn { background: none; border: none; cursor: pointer; font-size: 32px; color: var(--surface-2); padding: 2px 5px; line-height: 1; min-width: 46px; min-height: 46px; }
+    [data-theme="light"] .star-btn { color: #d6ccbb; }
+    .star-btn.on { color: var(--gold); }
+
+    .expander-btn { display: flex; align-items: center; gap: 6px; background: none; border: none; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--accent); padding: 6px 0; margin-bottom: 12px; min-height: 44px; }
+    .expander-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.2; transition: transform .2s; }
     .expander-btn.open svg { transform: rotate(180deg); }
     .expander-body { display: none; }
     .expander-body.open { display: block; }
+    .cover-row { display: flex; gap: 14px; align-items: center; }
+    .cover-row .cr-actions { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
 
-    /* ── Stars ── */
-    .star-row { display: flex; gap: 2px; }
-    .star-btn {
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-size: 30px;
-      color: var(--border);
-      padding: 4px 6px;
-      line-height: 1;
-      min-width: 44px;
-      min-height: 44px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: color 0.1s;
-    }
-    .star-btn.on { color: #f59e0b; }
-
-    /* ── Library Screen ── */
-    .filter-bar { margin-bottom: 16px; display: flex; flex-direction: column; gap: 8px; }
-    .filter-selects { display: flex; gap: 8px; }
-    .filter-selects select { flex: 1; font-size: 13px; padding: 10px 32px 10px 12px; }
-
-    .books-list { display: flex; flex-direction: column; }
-    .book-card {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
-      cursor: pointer;
-      transition: opacity 0.1s;
-    }
-    .book-card:active { opacity: 0.65; }
-    .bc-thumb {
-      width: 40px;
-      height: 56px;
-      object-fit: cover;
-      border-radius: 4px;
-      flex-shrink: 0;
-      background: var(--border);
-    }
-    .bc-thumb-ph {
-      width: 40px;
-      height: 56px;
-      background: var(--border);
-      border-radius: 4px;
-      flex-shrink: 0;
-    }
+    /* ── Library ────────────────────────────────────────────── */
+    .lib-tools { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .lib-row { display: flex; gap: 8px; }
+    .lib-row select { flex: 1; min-width: 0; font-size: 14px; padding: 10px 30px 10px 12px; min-height: 44px; }
+    .view-toggle { display: flex; border: 1.5px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; flex-shrink: 0; }
+    .view-toggle button { background: var(--surface); border: none; width: 44px; min-height: 41px; cursor: pointer; color: var(--muted); display: flex; align-items: center; justify-content: center; }
+    .view-toggle button.on { background: var(--surface-2); color: var(--accent); }
+    .view-toggle svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.9; }
+    .lib-count { font-size: 13px; color: var(--faint); margin-bottom: 4px; }
+    .year-head { font-family: var(--font-serif); font-size: 19px; font-weight: 600; margin: 18px 0 6px; display: flex; align-items: baseline; gap: 8px; }
+    .year-head span { font-family: var(--font-sans); font-size: 13px; color: var(--faint); font-weight: 500; }
+    .book-card { display: flex; align-items: center; gap: 13px; padding: 10px 2px; border-bottom: 1px solid var(--border); cursor: pointer; background: none; border-left: none; border-right: none; border-top: none; width: 100%; text-align: left; }
+    .book-card:active { opacity: .65; }
     .bc-info { flex: 1; min-width: 0; }
-    .bc-title {
-      font-family: var(--font-serif);
-      font-weight: 600;
-      font-size: 15px;
-      color: var(--navy);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .bc-author { font-size: 13px; color: var(--muted); margin-top: 1px; }
-    .bc-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
-    .bc-date { font-size: 12px; color: var(--muted); }
-    .bc-stars { font-size: 11px; color: #f59e0b; }
+    .bc-title { font-family: var(--font-serif); font-weight: 600; font-size: 16px; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .bc-author { font-size: 13.5px; color: var(--muted); margin-top: 1px; }
+    .bc-sub { font-size: 12.5px; color: var(--faint); margin-top: 2px; display: flex; gap: 8px; align-items: center; }
+    .stars-inline { color: var(--gold); letter-spacing: 1px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 12px; }
+    .grid-item { background: none; border: none; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .grid-item .gi-t { font-size: 12.5px; font-weight: 600; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .grid-item .gi-s { font-size: 11px; color: var(--gold); min-height: 1em; }
+    .empty-state { text-align: center; padding: 48px 20px; color: var(--muted); }
+    .empty-state .big { font-size: 40px; margin-bottom: 8px; }
 
-    .empty-state {
-      text-align: center;
-      padding: 56px 24px;
-      color: var(--muted);
-    }
-    .empty-icon { font-size: 44px; margin-bottom: 12px; }
-    .empty-text { font-size: 15px; line-height: 1.5; }
-
-    /* ── Detail Screen ── */
-    .detail-cover-img {
-      width: 100%;
-      max-height: 220px;
-      object-fit: contain;
-      border-radius: var(--radius-sm);
-      margin-bottom: 20px;
-      display: block;
-    }
-    .detail-title {
-      font-family: var(--font-serif);
-      font-size: 24px;
-      font-weight: 600;
-      color: var(--navy);
-      margin-bottom: 4px;
-      letter-spacing: -0.3px;
-    }
-    .detail-author { font-size: 16px; color: var(--muted); margin-bottom: 16px; }
-    .detail-stars { font-size: 22px; color: #f59e0b; margin-bottom: 16px; }
-    .detail-section { border-top: 1px solid var(--border); padding-top: 16px; margin-top: 4px; }
-    .df { display: flex; flex-direction: column; gap: 3px; margin-bottom: 14px; }
-    .df-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: var(--muted);
-      font-weight: 500;
-    }
-    .df-value { font-size: 15px; color: var(--text); line-height: 1.5; }
+    /* ── Detail ─────────────────────────────────────────────── */
+    .back-btn { display: inline-flex; align-items: center; gap: 4px; background: none; border: none; cursor: pointer; color: var(--accent); font-size: 15px; font-weight: 600; padding: 0; margin-bottom: 14px; min-height: 44px; }
+    .detail-top { display: flex; gap: 16px; align-items: flex-end; margin-bottom: 18px; }
+    .detail-top .dt-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .detail-title { font-family: var(--font-serif); font-size: 24px; font-weight: 700; line-height: 1.15; letter-spacing: -0.3px; word-break: break-word; }
+    .detail-author { font-size: 16px; color: var(--muted); }
+    .detail-stars { font-size: 22px; color: var(--gold); letter-spacing: 1px; }
+    .detail-date { font-size: 14px; color: var(--muted); }
+    .rec-pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--ok-soft); color: var(--ok); width: fit-content; }
+    .detail-section { border-top: 1px solid var(--border); padding-top: 14px; }
+    .df { margin-bottom: 16px; }
+    .df-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); font-weight: 600; margin-bottom: 3px; }
+    .df-value { font-size: 15.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
     .tag-list { display: flex; flex-wrap: wrap; gap: 6px; }
-    .tag {
-      background: var(--accent-light);
-      color: var(--accent);
-      border-radius: 20px;
-      padding: 3px 10px;
-      font-size: 12px;
-      font-weight: 500;
-    }
-    .detail-actions {
-      display: flex;
-      gap: 12px;
-      margin-top: 28px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-    }
+    .tag { background: var(--surface-2); color: var(--text); padding: 4px 11px; border-radius: 99px; font-size: 13px; }
+    .detail-actions { display: flex; gap: 10px; margin-top: 8px; }
     .detail-actions .btn { flex: 1; }
+    .danger-zone { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); }
 
-    /* ── Stats Screen ── */
-    .stat-card {
-      background: var(--surface);
-      border-radius: var(--radius);
-      padding: 16px 18px;
-      margin-bottom: 12px;
-      border: 1px solid var(--border);
-    }
-    .stat-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: var(--muted);
-      font-weight: 500;
-      margin-bottom: 8px;
-    }
-    .stat-big {
-      font-family: var(--font-serif);
-      font-size: 40px;
-      font-weight: 600;
-      color: var(--navy);
-      line-height: 1;
-    }
-    .stat-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 7px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 14px;
-    }
-    .stat-row:last-child { border-bottom: none; }
-    .stat-row-label { flex: 1; }
-    .stat-bar-wrap { flex: 2; background: var(--border); border-radius: 2px; height: 6px; overflow: hidden; }
-    .stat-bar { height: 100%; background: var(--accent); border-radius: 2px; }
-    .stat-row-count { color: var(--muted); font-weight: 500; min-width: 24px; text-align: right; font-size: 13px; }
+    /* ── Stats ──────────────────────────────────────────────── */
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px; }
+    .stat-grid .stat-card { margin-bottom: 0; }
+    .stat-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); font-weight: 600; margin-bottom: 6px; }
+    .stat-big { font-family: var(--font-serif); font-size: 34px; font-weight: 700; line-height: 1.1; }
+    .stat-big small { font-size: 14px; font-family: var(--font-sans); color: var(--muted); font-weight: 500; }
+    .stat-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .stat-row { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: 14px; }
+    .stat-row-label { min-width: 0; flex: 0 0 auto; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .stat-row-label.w { flex: 0 0 44px; }
+    .stat-bar-wrap { flex: 1; height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+    .stat-bar { height: 100%; background: var(--accent); border-radius: 99px; }
+    .stat-row-count { font-weight: 600; min-width: 24px; text-align: right; margin-left: auto; }
 
-    /* ── Dialog ── */
+    /* ── Settings ───────────────────────────────────────────── */
+    .set-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+    .set-section h2 { font-family: var(--font-serif); font-size: 18px; font-weight: 600; margin-bottom: 12px; }
+    .token-wrap { position: relative; }
+    .token-wrap input { padding-right: 64px; }
+    .show-hide-btn { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--muted); font-size: 13px; font-weight: 600; padding: 4px 8px; min-height: 36px; }
+
+    /* ── Dialogs / sheets ───────────────────────────────────── */
     dialog {
-      border: none;
-      border-radius: var(--radius);
-      padding: 24px;
-      max-width: 320px;
-      width: calc(100vw - 48px);
-      box-shadow: 0 24px 64px rgba(0,0,0,0.25);
+      border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text);
+      padding: 20px; width: min(440px, calc(100vw - 32px)); box-shadow: var(--shadow); margin: auto;
     }
-    dialog::backdrop { background: rgba(0,0,0,0.5); }
-    .dlg-title {
-      font-family: var(--font-serif);
-      font-size: 18px;
-      font-weight: 600;
-      color: var(--navy);
-      margin-bottom: 8px;
-    }
-    .dlg-msg { font-size: 14px; color: var(--muted); margin-bottom: 20px; line-height: 1.5; }
+    dialog::backdrop { background: rgba(5,8,12,.6); }
+    dialog.sheet { margin: auto auto 0; width: 100%; max-width: 560px; border-radius: 18px 18px 0 0; max-height: 86dvh; overflow-y: auto; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+    .dlg-title { font-family: var(--font-serif); font-size: 20px; font-weight: 600; margin-bottom: 6px; }
+    .dlg-msg { font-size: 14.5px; color: var(--muted); margin-bottom: 18px; }
     .dlg-actions { display: flex; gap: 10px; }
-    .dlg-actions .btn { flex: 1; font-size: 14px; padding: 12px; }
+    .dlg-actions .btn { flex: 1; }
+    .cover-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 12px 0 16px; }
+    .cover-pick { background: none; border: 2px solid transparent; border-radius: 8px; padding: 3px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+    .cover-pick:active, .cover-pick:focus-visible { border-color: var(--accent); }
+    .cover-pick .cp-src { font-size: 10.5px; color: var(--faint); text-transform: uppercase; letter-spacing: .05em; }
+    #scan-video { width: 100%; border-radius: var(--radius-sm); background: #000; aspect-ratio: 4/3; object-fit: cover; display: block; }
+    .scan-frame { position: relative; margin: 10px 0 14px; }
+    .scan-frame::after { content: ''; position: absolute; left: 12%; right: 12%; top: 50%; height: 2px; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
 
-    /* ── Spinner ── */
-    .spinner {
-      width: 16px; height: 16px;
-      border: 2px solid rgba(255,255,255,0.4);
-      border-top-color: #fff;
-      border-radius: 50%;
-      animation: spin 0.6s linear infinite;
-      display: inline-block;
-      flex-shrink: 0;
-    }
-    .spinner-navy {
-      border-color: rgba(30,45,61,0.2);
-      border-top-color: var(--navy);
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* ── Loading overlay ── */
-    #load-overlay {
-      position: fixed;
-      inset: 0;
-      background: var(--bg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 300;
-      flex-direction: column;
-      gap: 16px;
-    }
-    #load-overlay .app-name-lg {
-      font-family: var(--font-serif);
-      font-size: 32px;
-      font-weight: 600;
-      color: var(--navy);
-    }
+    #load-overlay { position: fixed; inset: 0; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; z-index: 500; }
+    #load-overlay .app-name { font-size: 32px; color: var(--text); }
     #load-overlay.hidden { display: none; }
   </style>
 </head>
 <body>
 
-  <!-- Loading overlay -->
   <div id="load-overlay">
-    <div class="app-name-lg">BookTracker</div>
-    <div class="spinner spinner-navy"></div>
+    <div class="app-name"><span class="dot"></span>BookTracker</div>
+    <span class="spinner" style="color:var(--accent);width:28px;height:28px"></span>
   </div>
 
-  <!-- Header -->
   <header id="app-header">
-    <span class="app-name">BookTracker</span>
-    <button id="settings-btn" aria-label="Paramètres">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <circle cx="12" cy="12" r="3"/>
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-      </svg>
+    <span class="app-name"><span class="dot"></span>BookTracker <span class="badge" id="preview-badge" hidden>Preview</span></span>
+    <button class="icon-btn" id="settings-btn" aria-label="Settings">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     </button>
   </header>
+  <div id="mode-bar"></div>
 
-  <!-- Main -->
   <div id="main-content">
 
-    <!-- ── SETTINGS ── -->
-    <div id="screen-settings" class="screen">
+    <!-- ADD -->
+    <section id="screen-add" class="screen">
       <div class="page">
-        <button class="back-btn" id="settings-back">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
-          Back
-        </button>
-        <h1 class="page-title">Settings</h1>
-        <div id="s-error" class="error-banner"></div>
-        <div id="s-success" class="success-banner"></div>
-        <div class="form-group">
-          <label for="s-pat">GitHub Personal Access Token</label>
-          <div class="token-wrap">
-            <input type="password" id="s-pat" placeholder="ghp_…" autocomplete="off" spellcheck="false">
-            <button class="show-hide-btn" data-for="s-pat">show</button>
+        <h1 class="page-title">Add a book</h1>
+
+        <div class="search-card">
+          <div class="search-row">
+            <input type="search" id="search-q" placeholder="ISBN, title or author" autocomplete="off" spellcheck="false" enterkeyhint="search">
+            <button class="sq-btn" id="scan-btn" aria-label="Scan the barcode" hidden>
+              <svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="8" x2="7" y2="16"/><line x1="10" y1="8" x2="10" y2="16"/><line x1="13.5" y1="8" x2="13.5" y2="16"/><line x1="17" y1="8" x2="17" y2="16"/></svg>
+            </button>
+            <button class="sq-btn" id="search-go" aria-label="Search">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+            </button>
           </div>
-        </div>
-        <div class="form-group">
-          <label for="s-user">GitHub Username</label>
-          <input type="text" id="s-user" placeholder="nademurray" autocomplete="off" spellcheck="false">
-        </div>
-        <div class="form-group">
-          <label for="s-repo">GitHub Repo Name</label>
-          <input type="text" id="s-repo" placeholder="book-tracker" autocomplete="off" spellcheck="false">
-        </div>
-        <div class="form-group">
-          <label for="s-gbooks">Google Books API Key</label>
-          <div class="token-wrap">
-            <input type="password" id="s-gbooks" placeholder="AIza…" autocomplete="off" spellcheck="false">
-            <button class="show-hide-btn" data-for="s-gbooks">show</button>
+          <div class="search-opts">
+            <label class="toggle"><input type="checkbox" id="fr-only" checked><span class="sw"></span>French editions first</label>
           </div>
+          <div class="search-status" id="search-status"></div>
+          <div class="results" id="search-results"></div>
         </div>
-        <button class="btn btn-primary" id="s-save-btn" style="margin-top:8px">Save &amp; Test Connection</button>
+
+        <div id="add-banner" class="banner err"></div>
+        <div id="add-form"></div>
+        <button class="btn btn-primary btn-block" id="save-btn">Save book</button>
       </div>
-    </div>
+    </section>
 
-    <!-- ── ADD BOOK ── -->
-    <div id="screen-add" class="screen">
-      <div class="page">
-        <h1 class="page-title">Add Book</h1>
-        <div id="add-error" class="error-banner"></div>
-
-        <div class="search-row">
-          <input type="text" id="search-q" placeholder="Search by title, author, or ISBN…" autocomplete="off" spellcheck="false">
-          <button class="fr-toggle" id="fr-toggle">FR</button>
-        </div>
-        <div id="search-results" class="search-results"></div>
-
-        <div class="form-group">
-          <label for="f-title">Title <span style="color:var(--accent)">*</span></label>
-          <input type="text" id="f-title" autocomplete="off">
-        </div>
-        <div class="form-group">
-          <label for="f-author">Author <span style="color:var(--accent)">*</span></label>
-          <input type="text" id="f-author" autocomplete="off">
-        </div>
-        <div class="form-group">
-          <label for="f-date">Date Finished</label>
-          <input type="text" id="f-date" placeholder="2026 · 2026-05 · 2026-05-02">
-        </div>
-
-        <button class="expander-btn" id="expander-btn">
-          <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-          Add more details
-        </button>
-        <div class="expander-body" id="expander-body">
-          <div class="form-group">
-            <label>Rating</label>
-            <div class="star-row" id="add-stars">
-              <button class="star-btn" data-v="1" type="button">★</button>
-              <button class="star-btn" data-v="2" type="button">★</button>
-              <button class="star-btn" data-v="3" type="button">★</button>
-              <button class="star-btn" data-v="4" type="button">★</button>
-              <button class="star-btn" data-v="5" type="button">★</button>
-            </div>
-          </div>
-          <div class="form-group">
-            <label for="f-lang">Language</label>
-            <input type="text" id="f-lang" value="fr" style="max-width:100px">
-          </div>
-          <div class="form-group">
-            <label for="f-olang">Original Language</label>
-            <input type="text" id="f-olang" value="fr" style="max-width:100px">
-          </div>
-          <div class="form-group">
-            <label for="f-genre">Genre <small style="color:var(--muted);font-weight:400">(comma-separated)</small></label>
-            <input type="text" id="f-genre" placeholder="roman, suspense">
-          </div>
-          <div class="form-group">
-            <label for="f-themes">Themes <small style="color:var(--muted);font-weight:400">(comma-separated)</small></label>
-            <input type="text" id="f-themes" placeholder="identité, Paris">
-          </div>
-          <div class="form-group">
-            <label for="f-mood">Mood</label>
-            <input type="text" id="f-mood" placeholder="engrossing, light, intense…">
-          </div>
-          <div class="form-group">
-            <label for="f-notes">Notes</label>
-            <textarea id="f-notes" placeholder="What I liked…"></textarea>
-          </div>
-          <div class="form-group">
-            <label for="f-warn">Warnings</label>
-            <textarea id="f-warn" placeholder="Warnings for future me…"></textarea>
-          </div>
-          <div class="form-group">
-            <label for="f-series">Series</label>
-            <input type="text" id="f-series">
-          </div>
-          <div class="form-group">
-            <label for="f-spos">Series Position</label>
-            <input type="number" id="f-spos" min="1" style="max-width:120px">
-          </div>
-          <div class="form-group" style="flex-direction:row;align-items:center;gap:10px">
-            <input type="checkbox" id="f-rec" style="width:20px;height:20px;flex-shrink:0;cursor:pointer">
-            <label for="f-rec" style="font-size:15px;font-weight:400;cursor:pointer">Would recommend</label>
-          </div>
-        </div>
-
-        <button class="btn btn-primary" id="save-btn" style="margin-top:4px">Save Book</button>
-      </div>
-    </div>
-
-    <!-- ── LIBRARY ── -->
-    <div id="screen-library" class="screen">
+    <!-- LIBRARY -->
+    <section id="screen-library" class="screen">
       <div class="page">
         <h1 class="page-title">Library</h1>
-        <div class="filter-bar">
-          <input type="text" id="lib-q" placeholder="Search title or author…">
-          <div class="filter-selects">
-            <select id="lib-sort">
-              <option value="date_finished_desc">Date ↓</option>
-              <option value="date_finished_asc">Date ↑</option>
-              <option value="date_added_desc">Added ↓</option>
-              <option value="rating_desc">Rating ↓</option>
+        <div id="lib-banner" class="banner err"></div>
+        <div class="lib-tools">
+          <input type="search" id="lib-q" placeholder="Search titles, authors, themes, notes" autocomplete="off">
+          <div class="lib-row">
+            <select id="lib-sort" aria-label="Sort">
+              <option value="date_desc">Newest first</option>
+              <option value="date_asc">Oldest first</option>
+              <option value="added_desc">Recently added</option>
+              <option value="rating_desc">Highest rated</option>
               <option value="author_asc">Author A–Z</option>
               <option value="title_asc">Title A–Z</option>
             </select>
-            <select id="lib-rating">
-              <option value="">All ★</option>
-              <option value="5">★★★★★</option>
-              <option value="4">★★★★+</option>
-              <option value="3">★★★+</option>
+            <select id="lib-rating" aria-label="Rating filter">
+              <option value="0">Any rating</option>
+              <option value="5">★★★★★ only</option>
+              <option value="4">★★★★ and up</option>
+              <option value="3">★★★ and up</option>
+              <option value="-1">Not rated</option>
             </select>
-            <select id="lib-lang">
-              <option value="">All lang</option>
-              <option value="fr">FR</option>
-              <option value="en">EN</option>
-            </select>
+            <div class="view-toggle" role="group" aria-label="View">
+              <button id="view-list" aria-label="List"><svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.5" y2="6"/><line x1="3" y1="12" x2="3.5" y2="12"/><line x1="3" y1="18" x2="3.5" y2="18"/></svg></button>
+              <button id="view-grid" aria-label="Covers"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="9" rx="1"/><rect x="3" y="15" width="7" height="6" rx="1"/><rect x="14" y="15" width="7" height="6" rx="1"/></svg></button>
+            </div>
           </div>
         </div>
-        <div id="books-list" class="books-list"></div>
+        <div id="books-list"></div>
       </div>
-    </div>
+    </section>
 
-    <!-- ── DETAIL / EDIT ── -->
-    <div id="screen-detail" class="screen">
-      <div class="page" id="detail-page"></div>
-    </div>
+    <!-- DETAIL / EDIT -->
+    <section id="screen-detail" class="screen"><div class="page" id="detail-page"></div></section>
 
-    <!-- ── STATS ── -->
-    <div id="screen-stats" class="screen">
+    <!-- STATS -->
+    <section id="screen-stats" class="screen">
       <div class="page">
         <h1 class="page-title">Stats</h1>
         <div id="stats-body"></div>
       </div>
-    </div>
+    </section>
 
-  </div><!-- /main-content -->
+    <!-- SETTINGS -->
+    <section id="screen-settings" class="screen">
+      <div class="page">
+        <button class="back-btn" id="settings-back">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>Back
+        </button>
+        <h1 class="page-title">Settings</h1>
+        <div id="s-banner" class="banner"></div>
 
-  <!-- Bottom Nav -->
+        <div class="set-section">
+          <h2>Look</h2>
+          <div class="seg" id="theme-seg" role="radiogroup" aria-label="Theme">
+            <button data-t="dark">Dark</button><button data-t="light">Light</button><button data-t="auto">Match phone</button>
+          </div>
+        </div>
+
+        <div class="set-section" id="conn-section">
+          <h2>Saving to GitHub</h2>
+          <div class="form-group" data-live-only>
+            <label for="s-pat">GitHub personal access token</label>
+            <div class="token-wrap">
+              <input type="password" id="s-pat" placeholder="github_pat_… or ghp_…" autocomplete="off" spellcheck="false">
+              <button class="show-hide-btn" data-for="s-pat">Show</button>
+            </div>
+            <span class="hint">Stays on this phone only. Needed to save. Without it you can still browse your books.</span>
+          </div>
+          <div class="row" data-live-only>
+            <div class="form-group">
+              <label for="s-user">GitHub username</label>
+              <input type="text" id="s-user" autocomplete="off" spellcheck="false" autocapitalize="none">
+            </div>
+            <div class="form-group">
+              <label for="s-repo">Repository</label>
+              <input type="text" id="s-repo" autocomplete="off" spellcheck="false" autocapitalize="none">
+            </div>
+          </div>
+          <p class="hint" data-preview-only hidden>This is a preview copy of the app, so saving is turned off here and your GitHub token isn't asked for. Your real books are shown read-only.</p>
+        </div>
+
+        <div class="set-section">
+          <h2>Book search</h2>
+          <div class="form-group">
+            <label for="s-gbooks">Google Books API key <span style="font-weight:400">(optional)</span></label>
+            <div class="token-wrap">
+              <input type="password" id="s-gbooks" placeholder="AIza…" autocomplete="off" spellcheck="false">
+              <button class="show-hide-btn" data-for="s-gbooks">Show</button>
+            </div>
+            <span class="hint">Search also uses Open Library, which needs no key. A Google key makes Google Books answer more reliably. In Google Cloud the key's project needs the Books API turned on.</span>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-block" id="s-save-btn">Save and test</button>
+
+        <div class="set-section" style="margin-top:14px">
+          <h2>Backup</h2>
+          <p class="hint" style="margin-bottom:10px">Download a copy of your whole reading list as it is now.</p>
+          <button class="btn btn-secondary btn-block" id="s-export">Download books.json</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
   <nav id="bottom-nav">
-    <button class="nav-tab active" data-s="add">
-      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      Add
-    </button>
-    <button class="nav-tab" data-s="library">
-      <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-      Library
-    </button>
-    <button class="nav-tab" data-s="stats">
-      <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-      Stats
-    </button>
+    <button class="nav-tab" data-s="add"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add</button>
+    <button class="nav-tab" data-s="library"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Library</button>
+    <button class="nav-tab" data-s="stats"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Stats</button>
   </nav>
 
-  <!-- Delete Dialog -->
+  <div id="toast" role="status" aria-live="polite"></div>
+
   <dialog id="del-dlg">
-    <p class="dlg-title">Delete book?</p>
-    <p class="dlg-msg">This will permanently remove it from your reading list.</p>
+    <p class="dlg-title">Delete this book?</p>
+    <p class="dlg-msg" id="del-msg">It will be removed from your reading list.</p>
     <div class="dlg-actions">
       <button class="btn btn-secondary" id="del-cancel">Cancel</button>
       <button class="btn btn-danger" id="del-confirm">Delete</button>
     </div>
   </dialog>
 
+  <dialog id="cover-dlg" class="sheet">
+    <p class="dlg-title">Choose a cover</p>
+    <div id="cover-status" class="hint"></div>
+    <div class="cover-grid" id="cover-grid"></div>
+    <div class="form-group">
+      <label for="cover-url">Or paste an image link</label>
+      <div class="search-row">
+        <input type="url" id="cover-url" placeholder="https://…" autocomplete="off">
+        <button class="btn btn-secondary btn-small" id="cover-url-use">Use</button>
+      </div>
+    </div>
+    <div class="dlg-actions">
+      <button class="btn btn-secondary" id="cover-none">No cover</button>
+      <button class="btn btn-secondary" id="cover-cancel">Cancel</button>
+    </div>
+  </dialog>
+
+  <dialog id="scan-dlg" class="sheet">
+    <p class="dlg-title">Scan the barcode</p>
+    <p class="hint">Point the camera at the barcode on the back cover, the one starting with 978 or 979.</p>
+    <div class="scan-frame"><video id="scan-video" playsinline muted></video></div>
+    <div id="scan-status" class="hint" style="margin-bottom:12px"></div>
+    <button class="btn btn-secondary btn-block" id="scan-cancel">Cancel</button>
+  </dialog>
+
 <script>
-// ── Storage ──────────────────────────────────────────────────────────────
+'use strict';
+
+// ── Constants ──────────────────────────────────────────────────────────────
+const DEFAULT_USER = 'nademurray';
+const DEFAULT_REPO = 'book-tracker';
+const BOOK_FIELDS = ['id','title','author','date_finished','rating','language','original_language','genre','themes','mood','notes','warnings','series','series_position','would_recommend','cover_url','google_books_id','isbn','added_on'];
+const LANGS = { fr: 'French', en: 'English', es: 'Spanish', it: 'Italian', de: 'German', pt: 'Portuguese', ar: 'Arabic', ja: 'Japanese' };
+const OL_LANG = { fre: 'fr', fra: 'fr', eng: 'en', spa: 'es', ita: 'it', ger: 'de', deu: 'de', por: 'pt', ara: 'ar', jpn: 'ja' };
+
+// The live app runs on GitHub Pages. Anywhere else (a preview link) it is view-only.
+const IS_LIVE = /\.github\.io$/i.test(location.hostname);
+const IS_PREVIEW = !IS_LIVE;
+
+// ── Storage (same keys as the first version, so saved settings carry over) ──
 const Storage = {
-  g: k => localStorage.getItem(k) || '',
-  s: (k, v) => localStorage.setItem(k, v),
+  g: k => { try { return localStorage.getItem(k) || ''; } catch (_) { return ''; } },
+  s: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} },
   settings() {
+    const host = location.hostname.match(/^([^.]+)\.github\.io$/i);
+    const pathRepo = (location.pathname.split('/').filter(Boolean)[0] || '');
     return {
-      pat:      this.g('bt_pat'),
-      username: this.g('bt_user'),
-      repo:     this.g('bt_repo'),
+      pat:      IS_PREVIEW ? '' : this.g('bt_pat'),
+      username: this.g('bt_user') || (host ? host[1] : DEFAULT_USER),
+      repo:     this.g('bt_repo') || (host && pathRepo && !pathRepo.includes('.') ? pathRepo : DEFAULT_REPO),
       booksKey: this.g('bt_gbooks')
     };
   },
-  save({ pat, username, repo, booksKey }) {
-    this.s('bt_pat', pat);
-    this.s('bt_user', username);
-    this.s('bt_repo', repo);
-    this.s('bt_gbooks', booksKey);
-  },
-  configured() {
-    const s = this.settings();
-    return !!(s.pat && s.username && s.repo);
-  }
+  canWrite() { const s = this.settings(); return !IS_PREVIEW && !!(s.pat && s.username && s.repo); }
 };
 
-// ── Utils ────────────────────────────────────────────────────────────────
+// ── Small helpers ──────────────────────────────────────────────────────────
 const Utils = {
-  id() { return Math.random().toString(36).slice(2, 8); },
-  today() { return new Date().toISOString().slice(0, 10); },
-  year() { return String(new Date().getFullYear()); },
+  id() {
+    const used = new Set(state.books.map(b => b.id));
+    let id;
+    do { id = Math.random().toString(36).slice(2, 8).padEnd(6, '0'); } while (used.has(id));
+    return id;
+  },
+  // Local date, not UTC: an evening entry in California stays on the right day.
+  today() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  },
   tags(str) {
     if (!str || !str.trim()) return null;
-    const arr = str.split(',').map(s => s.trim()).filter(Boolean);
+    const seen = new Set();
+    const arr = str.split(',').map(s => s.trim()).filter(s => s && !seen.has(s.toLowerCase()) && seen.add(s.toLowerCase()));
     return arr.length ? arr : null;
   },
   esc(s) {
     if (s == null) return '';
-    return String(s)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   },
-  // UTF-8 safe base64 encode
+  fold(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); },
   b64enc(str) {
     const bytes = new TextEncoder().encode(str);
     let bin = '';
-    bytes.forEach(b => bin += String.fromCharCode(b));
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
     return btoa(bin);
   },
-  // UTF-8 safe base64 decode
   b64dec(b64) {
-    const bin = atob(b64.replace(/\n/g, ''));
+    const bin = atob(b64.replace(/\s/g, ''));
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     return new TextDecoder().decode(bytes);
+  },
+  hue(s) { let h = 0; for (const c of String(s)) h = (h * 31 + c.codePointAt(0)) >>> 0; return h % 360; },
+  httpsUrl(u) {
+    if (!u) return null;
+    try { const x = new URL(String(u).trim().replace(/^http:/i, 'https:')); return x.protocol === 'https:' ? x.href : null; } catch (_) { return null; }
+  }
+};
+const e = Utils.esc;
+
+// ── ISBN ───────────────────────────────────────────────────────────────────
+const ISBN = {
+  clean(s) { return String(s || '').toUpperCase().replace(/^\s*ISBN(-1[03])?:?/i, '').replace(/[^0-9X]/g, ''); },
+  // True when the text is meant as an ISBN (digits, dashes, spaces, maybe "ISBN" and a final X).
+  looksLike(s) {
+    const raw = String(s || '').trim().replace(/^ISBN(-1[03])?:?/i, '');
+    if (!/^[\d\s\-–.]+[\dXx]?$/.test(raw)) return false;
+    const c = this.clean(raw);
+    return c.length === 10 || c.length === 13;
+  },
+  valid10(c) {
+    if (!/^\d{9}[\dX]$/.test(c)) return false;
+    let s = 0;
+    for (let i = 0; i < 10; i++) s += (c[i] === 'X' ? 10 : +c[i]) * (10 - i);
+    return s % 11 === 0;
+  },
+  valid13(c) {
+    if (!/^97[89]\d{10}$/.test(c)) return false;
+    let s = 0;
+    for (let i = 0; i < 13; i++) s += (+c[i]) * (i % 2 ? 3 : 1);
+    return s % 10 === 0;
+  },
+  valid(c) { return c.length === 10 ? this.valid10(c) : this.valid13(c); },
+  to13(c) {
+    if (c.length === 13) return c;
+    const b = '978' + c.slice(0, 9);
+    let s = 0;
+    for (let i = 0; i < 12; i++) s += (+b[i]) * (i % 2 ? 3 : 1);
+    return b + ((10 - s % 10) % 10);
+  },
+  to10(c13) {
+    if (!c13 || c13.length !== 13 || !c13.startsWith('978')) return null;
+    const b = c13.slice(3, 12);
+    let s = 0;
+    for (let i = 0; i < 9; i++) s += (+b[i]) * (10 - i);
+    const ch = (11 - s % 11) % 11;
+    return b + (ch === 10 ? 'X' : ch);
   }
 };
 
-// ── GitHub API ───────────────────────────────────────────────────────────
+// ── Dates (finished dates may be "2024", "2024-05" or "2024-05-02") ──────────
+const Dates = {
+  precision(v) {
+    if (!v) return null;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return 'day';
+    if (/^\d{4}-\d{2}$/.test(v)) return 'month';
+    if (/^\d{4}$/.test(v)) return 'year';
+    return null;
+  },
+  display(v) {
+    const p = this.precision(v);
+    if (!p) return v || '';
+    if (p === 'year') return v;
+    const [y, m, d] = v.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d || 1));
+    return p === 'month'
+      ? dt.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+      : dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  },
+  year(v) { const m = String(v || '').match(/^(\d{4})/); return m ? m[1] : null; }
+};
+
+// Date picker with Day / Month / Year-only, so older year-only entries stay as they are.
+const DateField = {
+  html(id, value) {
+    const p = Dates.precision(value) || (value ? 'day' : 'day');
+    const day = p === 'day' ? value : '';
+    const month = p === 'day' ? value.slice(0, 7) : p === 'month' ? value : '';
+    const year = Dates.year(value) || '';
+    const odd = value && !Dates.precision(value);
+    return `<div class="datefield" id="${id}" data-prec="${p}" data-val="${e(value || '')}">
+      <div class="seg" role="radiogroup" aria-label="How exact">
+        <button type="button" data-p="day" class="${p === 'day' ? 'on' : ''}">Day</button>
+        <button type="button" data-p="month" class="${p === 'month' ? 'on' : ''}">Month</button>
+        <button type="button" data-p="year" class="${p === 'year' ? 'on' : ''}">Year only</button>
+      </div>
+      <div class="date-inputs">
+        <input type="date" class="d-day" value="${e(day)}" max="${Utils.today()}" aria-label="Day finished">
+        <input type="month" class="d-month" value="${e(month)}" max="${Utils.today().slice(0, 7)}" aria-label="Month finished">
+        <input type="text" class="d-year" value="${e(year)}" inputmode="numeric" maxlength="4" placeholder="${new Date().getFullYear()}" aria-label="Year finished">
+        <button type="button" class="chip d-today">Today</button>
+      </div>
+      <div class="date-note">${odd ? `Saved as “${e(value)}”. Pick a date to replace it.` : ''}</div>
+    </div>`;
+  },
+  wire(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const q = s => el.querySelector(s);
+    const setPrec = p => {
+      el.dataset.prec = p;
+      el.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+      this.note(el);
+    };
+    el.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+      const cur = this.read(el);
+      const p = b.dataset.p;
+      // Going less exact trims the date; going more exact keeps the old value until a new one is picked.
+      if (cur && p === 'month' && Dates.precision(cur) === 'day') { el.dataset.val = cur.slice(0, 7); q('.d-month').value = cur.slice(0, 7); }
+      if (cur && p === 'year') { el.dataset.val = cur.slice(0, 4); q('.d-year').value = cur.slice(0, 4); }
+      setPrec(p);
+    }));
+    q('.d-day').addEventListener('change', ev => { if (ev.target.value) { el.dataset.val = ev.target.value; q('.d-month').value = ev.target.value.slice(0, 7); q('.d-year').value = ev.target.value.slice(0, 4); } this.note(el); });
+    q('.d-month').addEventListener('change', ev => { if (ev.target.value) { el.dataset.val = ev.target.value; q('.d-year').value = ev.target.value.slice(0, 4); } this.note(el); });
+    q('.d-year').addEventListener('input', ev => { ev.target.value = ev.target.value.replace(/\D/g, '').slice(0, 4); if (/^\d{4}$/.test(ev.target.value)) el.dataset.val = ev.target.value; this.note(el); });
+    q('.d-today').addEventListener('click', () => {
+      const t = Utils.today();
+      q('.d-day').value = t; q('.d-month').value = t.slice(0, 7); q('.d-year').value = t.slice(0, 4);
+      el.dataset.val = t; setPrec('day');
+    });
+  },
+  // Value shown in the active input, or the last good value if that input is still empty.
+  read(el) {
+    if (typeof el === 'string') el = document.getElementById(el);
+    if (!el) return null;
+    const p = el.dataset.prec;
+    const v = p === 'day' ? el.querySelector('.d-day').value
+            : p === 'month' ? el.querySelector('.d-month').value
+            : (/^\d{4}$/.test(el.querySelector('.d-year').value) ? el.querySelector('.d-year').value : '');
+    return v || el.dataset.val || null;
+  },
+  note(el) {
+    const p = el.dataset.prec;
+    const v = this.read(el);
+    const n = el.querySelector('.date-note');
+    const active = p === 'day' ? el.querySelector('.d-day').value : p === 'month' ? el.querySelector('.d-month').value : el.querySelector('.d-year').value;
+    if (v && !active) n.textContent = `Keeps “${Dates.display(v)}” until you pick a ${p}.`;
+    else if (v) n.textContent = Dates.display(v);
+    else n.textContent = 'No date yet.';
+  }
+};
+
+// ── GitHub (books.json) ────────────────────────────────────────────────────
+class HttpError extends Error { constructor(msg, status) { super(msg); this.status = status; } }
+
 const GH = {
   _hdrs() {
-    const { pat } = Storage.settings();
     return {
-      'Authorization': `token ${pat}`,
+      'Authorization': `Bearer ${Storage.settings().pat}`,
       'Accept': 'application/vnd.github+json',
       'X-GitHub-Api-Version': '2022-11-28',
       'Content-Type': 'application/json'
@@ -854,665 +789,944 @@ const GH = {
   },
   _url() {
     const { username, repo } = Storage.settings();
-    return `https://api.github.com/repos/${username}/${repo}/contents/books.json`;
+    return `https://api.github.com/repos/${encodeURIComponent(username)}/${encodeURIComponent(repo)}/contents/books.json`;
+  },
+  async _err(r, fallback) {
+    const j = await r.json().catch(() => ({}));
+    let msg = j.message || `${fallback} (${r.status})`;
+    if (r.status === 401) msg = 'GitHub did not accept the token. It may have expired; make a new one and paste it in Settings.';
+    if (r.status === 403 && /rate limit/i.test(msg)) msg = 'GitHub is limiting requests for a few minutes. Try again shortly.';
+    if (r.status === 404) msg = 'GitHub could not find the repository or books.json. Check the username and repository in Settings, and that the token can see it.';
+    return new HttpError(msg, r.status);
   },
   async fetch() {
-    const r = await window.fetch(this._url(), { headers: this._hdrs() });
-    if (r.status === 404) return { books: [], sha: null };
-    if (!r.ok) {
-      const e = await r.json().catch(() => ({}));
-      throw new Error(e.message || `GitHub error ${r.status}`);
-    }
+    if (!Storage.canWrite()) return this.fetchPublic();
+    const r = await window.fetch(this._url(), { headers: this._hdrs(), cache: 'no-store' });
+    if (!r.ok) throw await this._err(r, 'GitHub error');
     const d = await r.json();
-    const content = JSON.parse(Utils.b64dec(d.content));
-    return { books: content.books || [], sha: d.sha };
+    let text;
+    if (d.content) text = Utils.b64dec(d.content);
+    else {
+      // Files over 1 MB come without inline content; fetch the raw text instead.
+      const raw = await window.fetch(d.download_url, { cache: 'no-store' });
+      text = await raw.text();
+    }
+    const content = JSON.parse(text);
+    if (!content || !Array.isArray(content.books)) throw new Error('books.json does not look right (no "books" list). Nothing was changed.');
+    return { books: content.books, sha: d.sha, lastUpdated: content.last_updated || null };
+  },
+  // Read-only: the repository is public, so the list can be shown without a token.
+  async fetchPublic() {
+    const { username, repo } = Storage.settings();
+    const r = await window.fetch(`https://raw.githubusercontent.com/${encodeURIComponent(username)}/${encodeURIComponent(repo)}/main/books.json`, { cache: 'no-store' });
+    if (!r.ok) throw new HttpError(`Could not load books.json (${r.status}).`, r.status);
+    const content = await r.json();
+    if (!content || !Array.isArray(content.books)) throw new Error('books.json does not look right (no "books" list).');
+    return { books: content.books, sha: null, lastUpdated: content.last_updated || null };
   },
   async save(books, sha) {
-    const payload = { last_updated: Utils.today(), books };
-    const body = {
-      message: `Update books.json — ${Utils.today()}`,
-      content: Utils.b64enc(JSON.stringify(payload, null, 2))
-    };
-    if (sha) body.sha = sha;
-    const r = await window.fetch(this._url(), {
-      method: 'PUT',
-      headers: this._hdrs(),
-      body: JSON.stringify(body)
-    });
-    if (!r.ok) {
-      const e = await r.json().catch(() => ({}));
-      throw new Error(e.message || `Save error ${r.status}`);
-    }
+    const day = Utils.today();
+    const payload = { last_updated: day, books };
+    const body = { message: `Update books.json — ${day}`, content: Utils.b64enc(JSON.stringify(payload, null, 2)), sha };
+    const r = await window.fetch(this._url(), { method: 'PUT', headers: this._hdrs(), body: JSON.stringify(body) });
+    if (!r.ok) throw await this._err(r, 'Save error');
     const d = await r.json();
-    return d.content.sha;
+    return { sha: d.content.sha, lastUpdated: day };
   }
 };
 
-// ── Google Books API ─────────────────────────────────────────────────────
-const Books = {
-  _isISBN(s) { return /^\d{10}(\d{3})?$/.test(s.replace(/-/g, '')); },
-  _q(raw) {
-    const s = raw.trim();
-    if (this._isISBN(s)) return `isbn:${s.replace(/-/g, '')}`;
-    // If it looks like "Author Title" (2+ words), search as intitle for simplicity
-    return `intitle:"${s}"`;
-  },
-  async search(input, fr = true) {
-    const { booksKey } = Storage.settings();
-    if (!booksKey) return [];
-    const q = encodeURIComponent(this._q(input));
-    let url = `https://www.googleapis.com/books/v1/volumes?q=${q}&key=${booksKey}&country=US&maxResults=5`;
-    if (fr) url += '&langRestrict=fr';
-    const r = await window.fetch(url);
-    if (!r.ok) return [];
+// Every change goes through here. If books.json changed elsewhere since it was loaded
+// (another phone, another tab), reload it and apply the same change again, once.
+async function commit(change) {
+  if (!Storage.canWrite()) throw new Error(IS_PREVIEW ? 'Saving is off in the preview.' : 'Add your GitHub token in Settings to save.');
+  if (!state.loaded) throw new Error('Your books did not load, so saving is paused to keep your list safe. Reload and try again.');
+  for (let attempt = 0; ; attempt++) {
+    const next = change(state.books.map(b => ({ ...b })));
+    try {
+      const res = await GH.save(next, state.sha);
+      state.books = next; state.sha = res.sha; state.lastUpdated = res.lastUpdated;
+      return;
+    } catch (err) {
+      if (attempt === 0 && (err.status === 409 || err.status === 422)) {
+        const fresh = await GH.fetch();
+        state.books = fresh.books; state.sha = fresh.sha; state.lastUpdated = fresh.lastUpdated;
+        continue;
+      }
+      throw err;
+    }
+  }
+}
+
+// ── Book lookup: Google Books + Open Library ───────────────────────────────
+const Lookup = {
+  async google(q, { fr = false, max = 10 } = {}) {
+    const p = new URLSearchParams({ q, maxResults: String(max), printType: 'books' });
+    if (fr) p.set('langRestrict', 'fr');
+    const key = Storage.settings().booksKey;
+    if (key) p.set('key', key);
+    const r = await fetch(`https://www.googleapis.com/books/v1/volumes?${p}`);
+    if (!r.ok) {
+      const j = await r.json().catch(() => ({}));
+      const m = (j.error && j.error.message) || '';
+      let why = `Google Books didn't answer (${r.status}).`;
+      if (r.status === 429 || /quota/i.test(m)) why = key ? 'Google Books says the key has used its daily quota.' : 'Google Books is busy without a key. Adding a key in Settings helps.';
+      else if (r.status === 400 && /key/i.test(m)) why = 'Google Books did not accept the API key in Settings.';
+      else if (r.status === 403) why = 'Google Books refused the key. In Google Cloud, check the Books API is turned on for it.';
+      throw new HttpError(why, r.status);
+    }
     const d = await r.json();
     return (d.items || []).map(item => {
       const v = item.volumeInfo || {};
       const ids = v.industryIdentifiers || [];
-      const isbn = (ids.find(i => i.type === 'ISBN_13') || ids.find(i => i.type === 'ISBN_10') || {}).identifier || null;
-      const thumb = (v.imageLinks || {}).thumbnail || null;
+      const i13 = (ids.find(i => i.type === 'ISBN_13') || {}).identifier;
+      const i10 = (ids.find(i => i.type === 'ISBN_10') || {}).identifier;
+      const img = (v.imageLinks || {});
+      const thumb = img.thumbnail || img.smallThumbnail || null;
       return {
-        title:          v.title || '',
-        author:         (v.authors || [])[0] || '',
-        language:       v.language || '',
-        cover_url:      thumb ? thumb.replace('http:', 'https:') : null,
+        source: 'Google Books',
+        title: v.title || '',
+        subtitle: v.subtitle || '',
+        author: (v.authors || []).join(', '),
+        language: (v.language || '').slice(0, 2),
+        year: Dates.year(v.publishedDate),
+        publisher: v.publisher || '',
+        cover_url: thumb ? Utils.httpsUrl(thumb.replace('&edge=curl', '')) : null,
         google_books_id: item.id || null,
-        isbn
+        isbn: i13 || (i10 ? ISBN.to13(i10) : null)
       };
-    });
+    }).filter(x => x.title);
+  },
+  async openLibrary({ q, isbn, title, author, fr = false, max = 10 }) {
+    const p = new URLSearchParams({ fields: 'title,author_name,isbn,cover_i,language,first_publish_year,publisher', limit: String(max) });
+    if (isbn) p.set('isbn', isbn);
+    else if (title) { p.set('title', title); if (author) p.set('author', author); }
+    else p.set('q', q);
+    if (fr && !isbn) p.set('language', 'fre');
+    const r = await fetch(`https://openlibrary.org/search.json?${p}`);
+    if (!r.ok) throw new HttpError(`Open Library didn't answer (${r.status}).`, r.status);
+    const d = await r.json();
+    return (d.docs || []).map(doc => {
+      const langs = (doc.language || []).map(l => OL_LANG[l] || '').filter(Boolean);
+      const lang = isbn ? (langs.length === 1 ? langs[0] : '') : (fr && langs.includes('fr') ? 'fr' : (langs[0] || ''));
+      return {
+        source: 'Open Library',
+        title: doc.title || '',
+        subtitle: '',
+        author: (doc.author_name || []).slice(0, 2).join(', '),
+        language: lang,
+        year: doc.first_publish_year ? String(doc.first_publish_year) : null,
+        publisher: (doc.publisher || [])[0] || '',
+        cover_url: doc.cover_i ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg` : (isbn ? `https://covers.openlibrary.org/b/isbn/${isbn}-M.jpg?default=false` : null),
+        google_books_id: null,
+        isbn: isbn || null
+      };
+    }).filter(x => x.title);
+  },
+  // Runs both sources side by side; one failing doesn't hide the other's results.
+  async search(input, { fr = true } = {}) {
+    const notes = [];
+    const settle = async (name, p) => { try { return await p; } catch (err) { notes.push(err.message || `${name} didn't answer.`); return []; } };
+    if (ISBN.looksLike(input)) {
+      const c = ISBN.clean(input);
+      if (!ISBN.valid(c)) return { results: [], notes: [], isbnProblem: `That ISBN doesn't add up (${c}). A digit may be off; the last digit is a check digit.` };
+      const i13 = ISBN.to13(c), i10 = ISBN.to10(i13);
+      const [g, o] = await Promise.all([
+        settle('Google Books', this.google(`isbn:${i13}`, { max: 5 }).then(async r => (r.length || !i10) ? r : this.google(`isbn:${i10}`, { max: 5 }))),
+        settle('Open Library', this.openLibrary({ isbn: i13, max: 3 }))
+      ]);
+      let results = this.merge([...g, ...o]);
+      results = results.map(r => ({ ...r, isbn: r.isbn || i13 }));
+      // Fill a missing cover from Open Library's ISBN covers.
+      results.forEach(r => { if (!r.cover_url) r.cover_url = `https://covers.openlibrary.org/b/isbn/${i13}-M.jpg?default=false`; });
+      return { results, notes, isbn: i13 };
+    }
+    const [g, o] = await Promise.all([
+      settle('Google Books', this.google(input, { fr, max: 10 })),
+      settle('Open Library', this.openLibrary({ q: input, fr, max: 8 }))
+    ]);
+    return { results: this.merge([...g, ...o]).slice(0, 12), notes };
+  },
+  merge(list) {
+    const out = [], seen = new Map();
+    for (const r of list) {
+      const k = r.isbn || (Utils.fold(r.title).replace(/[^a-z0-9]/g, '') + '|' + Utils.fold(r.author.split(',')[0]).replace(/[^a-z]/g, ''));
+      if (seen.has(k)) { const prev = seen.get(k); if (!prev.cover_url && r.cover_url) prev.cover_url = r.cover_url; continue; }
+      seen.set(k, r); out.push(r);
+    }
+    return out;
+  },
+  // Cover candidates for a book already in the list.
+  async covers({ title, author, isbn }) {
+    const notes = [];
+    const settle = async p => { try { return await p; } catch (err) { notes.push(err.message); return []; } };
+
+    const jobs = [
+      settle(this.google(`intitle:${title}${author ? ` inauthor:${author.split(',')[0]}` : ''}`, { max: 12 })),
+      settle(this.openLibrary({ title, author: (author || '').split(',')[0], max: 12 }))
+    ];
+    if (isbn && ISBN.valid(ISBN.clean(isbn))) jobs.push(settle(this.google(`isbn:${ISBN.to13(ISBN.clean(isbn))}`, { max: 2 })));
+    const all = (await Promise.all(jobs)).flat();
+    const urls = [], seen = new Set();
+    if (isbn) { const i = ISBN.to13(ISBN.clean(isbn)); urls.push({ url: `https://covers.openlibrary.org/b/isbn/${i}-M.jpg?default=false`, src: 'Open Library, this ISBN', year: null }); seen.add(urls[0].url); }
+    for (const r of all) {
+      if (r.cover_url && !seen.has(r.cover_url)) { seen.add(r.cover_url); urls.push({ url: r.cover_url, src: r.source, year: r.year, lang: r.language }); }
+    }
+    // French editions first.
+    urls.sort((a, b) => (b.lang === 'fr') - (a.lang === 'fr'));
+    return { covers: urls.slice(0, 18), notes };
   }
 };
 
-// ── App State ────────────────────────────────────────────────────────────
+// ── State ──────────────────────────────────────────────────────────────────
 const state = {
-  books: [],
-  sha: null,
-  screen: 'add',
-  prevScreen: 'add',
-  editingId: null,
-  addRating: 0,
-  editRating: 0,
-  langFr: true,
-  sortBy: 'date_finished_desc',
-  filterQ: '',
-  filterRating: 0,
-  filterLang: '',
-  searchTimer: null,
-  lastSearchResult: null,   // from Google Books, attached to current add form
-  pendingDeleteId: null
+  books: [], sha: null, loaded: false, loadError: null, lastUpdated: null,
+  screen: 'add', prevScreen: 'library',
+  addRating: 0, editRating: 0, picked: null, addCover: null,
+  sortBy: 'date_desc', filterQ: '', filterRating: 0,
+  view: Storage.g('bt_view') || 'list',
+  searchSeq: 0, searchTimer: null, pendingDeleteId: null
 };
 
-// ── Navigation ───────────────────────────────────────────────────────────
-function showScreen(name) {
-  if (state.screen !== 'settings' && name !== 'settings') state.prevScreen = state.screen;
+// ── Theme ──────────────────────────────────────────────────────────────────
+function applyTheme() {
+  const pref = Storage.g('bt_theme') || 'dark';
+  const dark = pref === 'dark' || (pref === 'auto' && !matchMedia('(prefers-color-scheme: light)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#161b22' : '#1e2d3d');
+  document.querySelectorAll('#theme-seg button').forEach(b => b.classList.toggle('on', b.dataset.t === pref));
+}
+
+// ── UI helpers ─────────────────────────────────────────────────────────────
+let toastTimer;
+function toast(msg, ms = 2600) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), ms);
+}
+function banner(id, msg, kind) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = `banner ${kind || el.className.split(' ').find(c => ['err', 'ok', 'info'].includes(c)) || 'err'}`;
+  if (msg) { el.textContent = msg; el.classList.add('visible'); } else el.classList.remove('visible');
+}
+function busy(btn, on, label) {
+  if (!btn) return;
+  if (on) { btn.dataset.label = btn.dataset.label || btn.textContent; btn.disabled = true; btn.innerHTML = `<span class="spinner"></span>${label ? ' ' + e(label) : ''}`; }
+  else { btn.disabled = false; btn.textContent = label || btn.dataset.label || 'Save'; }
+}
+function coverHTML(book, size) {
+  const title = book.title || '', author = book.author || '';
+  const h = Utils.hue(title + author);
+  const url = Utils.httpsUrl(book.cover_url);
+  const img = url ? `<img src="${e(url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" onload="if(this.naturalWidth<20)this.remove()">` : '';
+  return `<div class="cover cover-${size}" style="--ph:hsl(${h} 32% 30%)"><div class="ph"><span class="ph-t">${e(title)}</span><span class="ph-a">${e(author)}</span></div>${img}</div>`;
+}
+function starsText(r) { return r ? '★'.repeat(r) + '☆'.repeat(5 - r) : ''; }
+function wireStars(container, get, set) {
+  if (!container) return;
+  const refresh = v => container.querySelectorAll('.star-btn').forEach(b => b.classList.toggle('on', Number(b.dataset.v) <= v));
+  refresh(get());
+  container.querySelectorAll('.star-btn').forEach(b => b.addEventListener('click', () => {
+    const v = Number(b.dataset.v);
+    set(get() === v ? 0 : v); refresh(get());
+  }));
+}
+function updateModeBar() {
+  const bar = document.getElementById('mode-bar');
+  let html = '';
+  if (IS_PREVIEW) html = 'Preview of the new version. You’re seeing your real books; saving is off here.';
+  else if (state.loadError) html = `Your books didn’t load: ${e(state.loadError)} <button data-act="retry">Try again</button>`;
+  else if (!Storage.canWrite()) html = 'View only. <button data-act="settings">Add your GitHub token</button> to save changes.';
+  bar.innerHTML = html;
+  bar.classList.toggle('visible', !!html);
+  requestAnimationFrame(() => document.documentElement.style.setProperty('--bar-h', html ? bar.offsetHeight + 'px' : '0px'));
+}
+function knownValues(field) {
+  const counts = new Map();
+  state.books.forEach(b => (Array.isArray(b[field]) ? b[field] : b[field] ? [b[field]] : []).forEach(v => {
+    const k = v.trim(); if (!k) return;
+    const lk = k.toLowerCase();
+    const cur = counts.get(lk) || { label: k, n: 0 };
+    cur.n++; counts.set(lk, cur);
+  }));
+  return [...counts.values()].sort((a, b) => b.n - a.n).map(x => x.label);
+}
+
+// ── Navigation ─────────────────────────────────────────────────────────────
+function showScreen(name, opts = {}) {
+  if (name !== 'settings' && state.screen !== 'settings' && state.screen !== 'detail') state.prevScreen = state.screen;
   state.screen = name;
-
-  document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
-  document.getElementById(`screen-${name}`).classList.add('active');
-
+  document.querySelectorAll('.screen').forEach(el => el.classList.toggle('active', el.id === `screen-${name}`));
   document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.s === name));
-
-  const navHidden = (name === 'settings' || name === 'detail');
-  document.body.classList.toggle('nav-hidden', navHidden);
-
+  document.body.classList.toggle('nav-hidden', name === 'settings' || name === 'detail');
   if (name === 'library') renderLibrary();
   if (name === 'stats') renderStats();
-  if (name === 'add') resetAdd();
+  if (name === 'add' && !opts.keep) resetAdd();
+  if (name === 'settings') fillSettings();
+  window.scrollTo(0, 0);
 }
 
-// ── Escape + HTML helpers ────────────────────────────────────────────────
-const e = Utils.esc;
-
-function field(label, value) {
-  if (!value && value !== 0) return '';
-  return `<div class="df"><span class="df-label">${label}</span><span class="df-value">${e(String(value))}</span></div>`;
+// ── Book form (shared by Add and Edit) ─────────────────────────────────────
+function langOptions(current) {
+  const codes = new Set(Object.keys(LANGS));
+  state.books.forEach(b => { if (b.language) codes.add(b.language); if (b.original_language) codes.add(b.original_language); });
+  if (current) codes.add(current);
+  return [...codes].map(c => `<option value="${e(c)}" ${c === current ? 'selected' : ''}>${e(LANGS[c] || c)}</option>`).join('') + `<option value="" ${!current ? 'selected' : ''}>Not set</option>`;
 }
-function tagField(label, arr) {
-  if (!arr || !arr.length) return '';
-  return `<div class="df"><span class="df-label">${label}</span><div class="tag-list">${arr.map(t => `<span class="tag">${e(t)}</span>`).join('')}</div></div>`;
+function tagSuggestions(field, inputId) {
+  const top = knownValues(field).slice(0, 10);
+  if (!top.length) return '';
+  return `<div class="chips" data-suggest-for="${inputId}" style="margin-top:2px">${top.map(t => `<button type="button" class="chip" data-tag="${e(t)}">+ ${e(t)}</button>`).join('')}</div>`;
 }
-function starsHtml(r, size = 20) {
-  if (!r) return '';
-  return `<span style="color:#f59e0b;font-size:${size}px">${'★'.repeat(r)}${'☆'.repeat(5 - r)}</span>`;
+function bookFormHTML(px, b, { open = false } = {}) {
+  return `
+    <div class="form-group"><label for="${px}-title">Title <span class="req">*</span></label><input type="text" id="${px}-title" value="${e(b.title || '')}" autocomplete="off"></div>
+    <div class="form-group"><label for="${px}-author">Author <span class="req">*</span></label><input type="text" id="${px}-author" value="${e(b.author || '')}" autocomplete="off"></div>
+    <div class="form-group"><span class="label">Date finished</span>${DateField.html(`${px}-date`, b.date_finished || '')}</div>
+    <div class="form-group"><span class="label">Rating</span>
+      <div class="star-row" id="${px}-stars">${[1, 2, 3, 4, 5].map(v => `<button class="star-btn" data-v="${v}" type="button" aria-label="${v} star${v > 1 ? 's' : ''}">★</button>`).join('')}</div>
+    </div>
+    <div class="form-group"><label class="toggle"><input type="checkbox" id="${px}-rec" ${b.would_recommend ? 'checked' : ''}><span class="sw"></span>Would recommend</label></div>
+    <div class="form-group"><span class="label">Cover</span>
+      <div class="cover-row"><div id="${px}-cover-prev">${coverHTML(b, 'sm')}</div>
+        <div class="cr-actions"><button type="button" class="link-btn" id="${px}-cover-find">Find a cover</button><button type="button" class="link-btn" id="${px}-cover-clear" ${b.cover_url ? '' : 'hidden'} style="color:var(--muted)">Remove cover</button></div>
+      </div>
+    </div>
+    <button class="expander-btn ${open ? 'open' : ''}" type="button" data-expand="${px}-more"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>Notes and more details</button>
+    <div class="expander-body ${open ? 'open' : ''}" id="${px}-more">
+      <div class="form-group"><label for="${px}-notes">Notes</label><textarea id="${px}-notes" placeholder="What stayed with me…">${e(b.notes || '')}</textarea></div>
+      <div class="form-group"><label for="${px}-warn">Warnings</label><textarea id="${px}-warn" placeholder="Anything for future me to know…">${e(b.warnings || '')}</textarea></div>
+      <div class="form-group"><label for="${px}-genre">Genre <span style="font-weight:400">(separate with commas)</span></label><input type="text" id="${px}-genre" value="${e((b.genre || []).join(', '))}" placeholder="Roman, autofiction">${tagSuggestions('genre', `${px}-genre`)}</div>
+      <div class="form-group"><label for="${px}-themes">Themes <span style="font-weight:400">(separate with commas)</span></label><input type="text" id="${px}-themes" value="${e((b.themes || []).join(', '))}" placeholder="L'amour, l'adolescence">${tagSuggestions('themes', `${px}-themes`)}</div>
+      <div class="form-group"><label for="${px}-mood">Mood</label><input type="text" id="${px}-mood" value="${e(b.mood || '')}" placeholder="Reflective, sensual, tender…"></div>
+      <div class="row">
+        <div class="form-group"><label for="${px}-lang">Language read in</label><select id="${px}-lang">${langOptions(b.language === undefined ? 'fr' : b.language)}</select></div>
+        <div class="form-group"><label for="${px}-olang">Original language</label><select id="${px}-olang">${langOptions(b.original_language === undefined ? 'fr' : b.original_language)}</select></div>
+      </div>
+      <div class="row">
+        <div class="form-group" style="flex:2"><label for="${px}-series">Series</label><input type="text" id="${px}-series" value="${e(b.series || '')}"></div>
+        <div class="form-group"><label for="${px}-spos">Number</label><input type="number" id="${px}-spos" min="1" inputmode="numeric" value="${b.series_position || ''}"></div>
+      </div>
+      <div class="form-group"><label for="${px}-isbn">ISBN</label><input type="text" id="${px}-isbn" value="${e(b.isbn || '')}" inputmode="numeric" autocomplete="off"><span class="hint" id="${px}-isbn-note"></span></div>
+    </div>`;
 }
-
-// ── Star rating widget ───────────────────────────────────────────────────
-function wireStars(containerId, getVal, setVal) {
-  const c = document.getElementById(containerId);
-  if (!c) return;
-  function refresh(v) {
-    c.querySelectorAll('.star-btn').forEach(b => b.classList.toggle('on', Number(b.dataset.v) <= v));
-  }
-  refresh(getVal());
-  c.querySelectorAll('.star-btn').forEach(b => {
-    b.addEventListener('click', () => {
-      const v = Number(b.dataset.v);
-      setVal(getVal() === v ? 0 : v);
-      refresh(getVal());
-    });
+function wireBookForm(px, getCover, setCover, rating) {
+  DateField.wire(`${px}-date`);
+  wireStars(document.getElementById(`${px}-stars`), rating.get, rating.set);
+  document.querySelectorAll(`[data-expand="${px}-more"]`).forEach(btn => btn.addEventListener('click', () => {
+    btn.classList.toggle('open'); document.getElementById(`${px}-more`).classList.toggle('open');
+  }));
+  document.querySelectorAll(`[data-suggest-for^="${px}-"] .chip`).forEach(chip => chip.addEventListener('click', () => {
+    const input = document.getElementById(chip.parentElement.dataset.suggestFor);
+    const cur = Utils.tags(input.value) || [];
+    if (!cur.some(t => t.toLowerCase() === chip.dataset.tag.toLowerCase())) input.value = [...cur, chip.dataset.tag].join(', ');
+    chip.remove();
+  }));
+  const isbnIn = document.getElementById(`${px}-isbn`);
+  isbnIn.addEventListener('input', () => {
+    const c = ISBN.clean(isbnIn.value);
+    document.getElementById(`${px}-isbn-note`).textContent = !isbnIn.value.trim() ? '' : (c.length === 10 || c.length === 13) ? (ISBN.valid(c) ? '' : 'This ISBN doesn’t add up; a digit may be off.') : '';
   });
-}
-
-// ── Search results ───────────────────────────────────────────────────────
-function renderSearchResults(results) {
-  const box = document.getElementById('search-results');
-  if (!results.length) { box.innerHTML = ''; box.classList.remove('visible'); return; }
-  box.innerHTML = results.map((r, i) => {
-    const img = r.cover_url
-      ? `<img class="sr-thumb" src="${e(r.cover_url)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'sr-thumb-placeholder'}))">`
-      : `<div class="sr-thumb-placeholder"></div>`;
-    return `<div class="search-result-item" data-i="${i}">${img}<div class="sr-info"><div class="sr-title">${e(r.title)}</div><div class="sr-author">${e(r.author)}</div></div></div>`;
-  }).join('');
-  box._data = results;
-  box.classList.add('visible');
-  box.querySelectorAll('.search-result-item').forEach(el => {
-    el.addEventListener('click', () => fillSearch(box._data[Number(el.dataset.i)]));
+  const refreshCover = () => {
+    const book = { title: document.getElementById(`${px}-title`).value, author: document.getElementById(`${px}-author`).value, cover_url: getCover() };
+    document.getElementById(`${px}-cover-prev`).innerHTML = coverHTML(book, 'sm');
+    document.getElementById(`${px}-cover-clear`).hidden = !getCover();
+  };
+  document.getElementById(`${px}-cover-find`).addEventListener('click', async () => {
+    const title = document.getElementById(`${px}-title`).value.trim();
+    const author = document.getElementById(`${px}-author`).value.trim();
+    if (!title) { toast('Type the title first.'); return; }
+    const url = await CoverPicker.open({ title, author, isbn: isbnIn.value.trim() });
+    if (url !== undefined) { setCover(url); refreshCover(); }
   });
+  document.getElementById(`${px}-cover-clear`).addEventListener('click', () => { setCover(null); refreshCover(); });
+  document.getElementById(`${px}-title`).addEventListener('change', refreshCover);
+}
+function readBookForm(px) {
+  const v = id => document.getElementById(`${px}-${id}`).value.trim();
+  const isbnRaw = v('isbn');
+  const c = ISBN.clean(isbnRaw);
+  return {
+    title: v('title'),
+    author: v('author'),
+    date_finished: DateField.read(`${px}-date`),
+    language: v('lang') || null,
+    original_language: v('olang') || null,
+    genre: Utils.tags(v('genre')),
+    themes: Utils.tags(v('themes')),
+    mood: v('mood') || null,
+    notes: document.getElementById(`${px}-notes`).value.trim() || null,
+    warnings: document.getElementById(`${px}-warn`).value.trim() || null,
+    series: v('series') || null,
+    series_position: parseInt(v('spos'), 10) || null,
+    isbn: !isbnRaw ? null : (ISBN.valid(c) ? c : isbnRaw),
+    recChecked: document.getElementById(`${px}-rec`).checked
+  };
 }
 
-function fillSearch(r) {
-  document.getElementById('f-title').value = r.title;
-  document.getElementById('f-author').value = r.author;
-  if (r.language) document.getElementById('f-lang').value = r.language;
-  state.lastSearchResult = r;
-  document.getElementById('search-results').classList.remove('visible');
-  document.getElementById('search-q').value = '';
-  document.getElementById('f-title').focus();
-}
-
-// ── Add form ─────────────────────────────────────────────────────────────
+// ── Add screen ─────────────────────────────────────────────────────────────
 function resetAdd() {
+  state.addRating = 0; state.picked = null; state.addCover = null;
   document.getElementById('search-q').value = '';
-  document.getElementById('f-title').value = '';
-  document.getElementById('f-author').value = '';
-  document.getElementById('f-date').value = Utils.year();
-  document.getElementById('f-lang').value = 'fr';
-  document.getElementById('f-olang').value = 'fr';
-  document.getElementById('f-genre').value = '';
-  document.getElementById('f-themes').value = '';
-  document.getElementById('f-mood').value = '';
-  document.getElementById('f-notes').value = '';
-  document.getElementById('f-warn').value = '';
-  document.getElementById('f-series').value = '';
-  document.getElementById('f-spos').value = '';
-  document.getElementById('f-rec').checked = false;
-  state.addRating = 0;
-  state.lastSearchResult = null;
-  document.querySelectorAll('#add-stars .star-btn').forEach(b => b.classList.remove('on'));
-  document.getElementById('add-error').classList.remove('visible');
+  setSearchStatus('');
   document.getElementById('search-results').classList.remove('visible');
-  document.getElementById('expander-body').classList.remove('open');
-  document.getElementById('expander-btn').classList.remove('open');
+  document.getElementById('search-results').innerHTML = '';
+  banner('add-banner', '');
+  renderAddForm({ date_finished: Utils.today(), language: 'fr', original_language: 'fr' });
   const btn = document.getElementById('save-btn');
-  btn.disabled = false;
-  btn.textContent = 'Save Book';
+  btn.disabled = false; btn.textContent = IS_PREVIEW ? 'Save book (off in preview)' : 'Save book';
 }
-
-async function doSave() {
-  const title = document.getElementById('f-title').value.trim();
-  const author = document.getElementById('f-author').value.trim();
-  const errEl = document.getElementById('add-error');
-  if (!title || !author) {
-    errEl.textContent = 'Title and author are required.';
-    errEl.classList.add('visible');
+function renderAddForm(b) {
+  const wrap = document.getElementById('add-form');
+  const picked = state.picked;
+  wrap.innerHTML = (picked ? `<div class="picked">${coverHTML({ ...picked, cover_url: state.addCover }, 'sm')}
+      <div class="p-info"><span class="r-src">Filled in from ${e(picked.source)}</span><span class="r-title">${e(picked.title)}</span><span class="r-author">${e(picked.author)}</span>
+      <span class="r-meta">${[picked.publisher, picked.year, picked.isbn ? 'ISBN ' + picked.isbn : ''].filter(Boolean).map(e).join(' · ')}</span>
+      <button class="link-btn" id="unpick" style="align-self:flex-start">Clear</button></div></div>` : '')
+    + bookFormHTML('a', { ...b, cover_url: state.addCover });
+  wireBookForm('a', () => state.addCover, v => { state.addCover = v; }, { get: () => state.addRating, set: v => { state.addRating = v; } });
+  const un = document.getElementById('unpick');
+  if (un) un.addEventListener('click', () => { state.picked = null; state.addCover = null; renderAddForm({ ...readFormAsBook('a'), title: '', author: '', isbn: '' }); });
+}
+function readFormAsBook(px) {
+  const f = readBookForm(px);
+  return { ...f, rating: state.addRating, would_recommend: f.recChecked || null };
+}
+function setSearchStatus(msg, kind) {
+  const el = document.getElementById('search-status');
+  el.className = 'search-status' + (msg ? ' visible' : '') + (kind === 'err' ? ' err' : '');
+  el.innerHTML = kind === 'busy' ? `<span class="spinner" style="width:15px;height:15px"></span>${e(msg)}` : e(msg);
+}
+async function runSearch(raw) {
+  const q = (raw ?? document.getElementById('search-q').value).trim();
+  const box = document.getElementById('search-results');
+  if (q.length < 2) { box.classList.remove('visible'); setSearchStatus(''); return; }
+  const seq = ++state.searchSeq;
+  setSearchStatus(ISBN.looksLike(q) ? 'Looking up the ISBN…' : 'Searching…', 'busy');
+  const fr = document.getElementById('fr-only').checked;
+  const res = await Lookup.search(q, { fr });
+  if (seq !== state.searchSeq) return; // a newer search started
+  if (res.isbnProblem) { setSearchStatus(res.isbnProblem, 'err'); box.classList.remove('visible'); return; }
+  const { results, notes } = res;
+  if (!results.length) {
+    setSearchStatus(notes.length && notes.length >= 2 ? `Search isn't working right now. ${notes.join(' ')}` : `No match found${res.isbn ? ' for this ISBN' : ''}. You can type the title and author below.${notes.length ? ' ' + notes.join(' ') : ''}`, notes.length >= 2 ? 'err' : '');
+    box.classList.remove('visible');
     return;
   }
-  errEl.classList.remove('visible');
+  setSearchStatus(notes.length ? notes.join(' ') + ' Showing what the other source found.' : '');
+  box.innerHTML = results.map((r, i) => `<button class="result" data-i="${i}" type="button">${coverHTML(r, 'xs')}
+      <div class="r-info"><div class="r-title">${e(r.title)}${r.subtitle ? `<span style="font-weight:400;color:var(--muted)"> : ${e(r.subtitle)}</span>` : ''}</div>
+      <div class="r-author">${e(r.author || 'Unknown author')}</div>
+      <div class="r-meta">${[r.language ? (LANGS[r.language] || r.language) : '', r.year, r.publisher].filter(Boolean).map(e).join(' · ')} <span class="r-src">· ${e(r.source)}</span></div></div></button>`).join('');
+  box._data = results;
+  box.classList.add('visible');
+}
+function pickResult(r) {
+  const cur = readFormAsBook('a');
+  state.picked = r;
+  state.addCover = r.cover_url;
+  document.getElementById('search-results').classList.remove('visible');
+  setSearchStatus('');
+  renderAddForm({ ...cur, title: r.title, author: r.author, language: r.language || cur.language, isbn: r.isbn || '' });
+}
+async function doSaveNew() {
+  const f = readBookForm('a');
+  if (!f.title || !f.author) { banner('add-banner', 'Title and author are needed.', 'err'); return; }
+  if (IS_PREVIEW) { toast('Looks good. In the preview nothing is saved.'); return; }
+  banner('add-banner', '');
+  const dup = state.books.find(b => Utils.fold(b.title) === Utils.fold(f.title) && Utils.fold(b.author) === Utils.fold(f.author));
+  if (dup && !confirm(`“${dup.title}” is already in your list (finished ${Dates.display(dup.date_finished) || 'no date'}). Add it again?`)) return;
   const btn = document.getElementById('save-btn');
-  btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span> Saving…';
-
-  const sr = state.lastSearchResult || {};
+  busy(btn, true, 'Saving…');
+  const picked = state.picked || {};
   const book = {
-    id:               Utils.id(),
-    title,
-    author,
-    date_finished:    document.getElementById('f-date').value.trim() || null,
-    rating:           state.addRating || null,
-    language:         document.getElementById('f-lang').value.trim() || 'fr',
-    original_language: document.getElementById('f-olang').value.trim() || 'fr',
-    genre:            Utils.tags(document.getElementById('f-genre').value),
-    themes:           Utils.tags(document.getElementById('f-themes').value),
-    mood:             document.getElementById('f-mood').value.trim() || null,
-    notes:            document.getElementById('f-notes').value.trim() || null,
-    warnings:         document.getElementById('f-warn').value.trim() || null,
-    series:           document.getElementById('f-series').value.trim() || null,
-    series_position:  parseInt(document.getElementById('f-spos').value) || null,
-    would_recommend:  document.getElementById('f-rec').checked ? true : null,
-    cover_url:        sr.cover_url || null,
-    google_books_id:  sr.google_books_id || null,
-    isbn:             sr.isbn || null,
-    added_on:         Utils.today()
+    id: Utils.id(),
+    title: f.title,
+    author: f.author,
+    date_finished: f.date_finished,
+    rating: state.addRating || null,
+    language: f.language,
+    original_language: f.original_language,
+    genre: f.genre,
+    themes: f.themes,
+    mood: f.mood,
+    notes: f.notes,
+    warnings: f.warnings,
+    series: f.series,
+    series_position: f.series_position,
+    would_recommend: f.recChecked ? true : null,
+    cover_url: Utils.httpsUrl(state.addCover),
+    google_books_id: picked.google_books_id || null,
+    isbn: f.isbn,
+    added_on: Utils.today()
   };
-
-  state.books.unshift(book);
   try {
-    state.sha = await GH.save(state.books, state.sha);
+    await commit(books => [book, ...books]);
+    toast(`Saved “${book.title}”.`);
     showScreen('library');
   } catch (err) {
-    state.books.shift();
-    btn.disabled = false;
-    btn.textContent = 'Save Book';
-    errEl.textContent = err.message;
-    errEl.classList.add('visible');
+    busy(btn, false, 'Save book');
+    banner('add-banner', err.message, 'err');
   }
 }
 
-// ── Library ──────────────────────────────────────────────────────────────
+// ── Cover picker ───────────────────────────────────────────────────────────
+const CoverPicker = {
+  open(info) {
+    const dlg = document.getElementById('cover-dlg');
+    const grid = document.getElementById('cover-grid');
+    const status = document.getElementById('cover-status');
+    document.getElementById('cover-url').value = '';
+    grid.innerHTML = '';
+    status.innerHTML = `<span class="spinner" style="width:15px;height:15px;vertical-align:-3px"></span> Looking for covers of “${e(info.title)}”…`;
+    dlg.showModal();
+    return new Promise(resolve => {
+      const done = v => { dlg.close(); cleanup(); resolve(v); };
+      const onGrid = ev => { const b = ev.target.closest('.cover-pick'); if (b) done(b.dataset.url); };
+      const onUse = () => { const u = Utils.httpsUrl(document.getElementById('cover-url').value); if (u) done(u); else toast('That link needs to start with https://'); };
+      const onNone = () => done(null);
+      const onCancel = () => done(undefined);
+      const onClose = () => { cleanup(); resolve(undefined); };
+      const cleanup = () => {
+        grid.removeEventListener('click', onGrid);
+        document.getElementById('cover-url-use').removeEventListener('click', onUse);
+        document.getElementById('cover-none').removeEventListener('click', onNone);
+        document.getElementById('cover-cancel').removeEventListener('click', onCancel);
+        dlg.removeEventListener('close', onClose);
+      };
+      grid.addEventListener('click', onGrid);
+      document.getElementById('cover-url-use').addEventListener('click', onUse);
+      document.getElementById('cover-none').addEventListener('click', onNone);
+      document.getElementById('cover-cancel').addEventListener('click', onCancel);
+      dlg.addEventListener('close', onClose);
+      Lookup.covers(info).then(({ covers, notes }) => {
+        if (!dlg.open) return;
+        grid.innerHTML = covers.map(c => `<button class="cover-pick" type="button" data-url="${e(c.url)}">
+            <div class="cover cover-md" style="--ph:var(--surface-2)"><img src="${e(c.url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.cover-pick').remove();CoverPicker.count()" onload="if(this.naturalWidth<20){this.closest('.cover-pick').remove();}CoverPicker.count()"></div>
+            <span class="cp-src">${e(c.src)}${c.year ? ' · ' + e(c.year) : ''}</span></button>`).join('');
+        this.notes = notes;
+        this.count(true);
+      });
+    });
+  },
+  count(initial) {
+    const n = document.querySelectorAll('#cover-grid .cover-pick').length;
+    const status = document.getElementById('cover-status');
+    const extra = (this.notes || []).length ? ' ' + this.notes.join(' ') : '';
+    if (n) status.textContent = `Tap the right cover.${extra}`;
+    else if (!initial) status.textContent = `No covers found. You can paste an image link below.${extra}`;
+    else status.textContent = `Loading covers…${extra}`;
+    if (initial && !n) setTimeout(() => this.count(), 4000);
+  }
+};
+
+// ── Barcode scanner (Chrome on Android supports this) ──────────────────────
+const Scanner = {
+  supported: 'BarcodeDetector' in window && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
+  stream: null, timer: null,
+  async open() {
+    const dlg = document.getElementById('scan-dlg');
+    const video = document.getElementById('scan-video');
+    const status = document.getElementById('scan-status');
+    status.textContent = 'Starting the camera…';
+    dlg.showModal();
+    try {
+      const fmts = await BarcodeDetector.getSupportedFormats();
+      const want = ['ean_13', 'ean_8', 'upc_a'].filter(f => fmts.includes(f));
+      if (!want.includes('ean_13')) throw new Error('This browser can’t read book barcodes. Type the ISBN instead.');
+      const det = new BarcodeDetector({ formats: want });
+      this.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+      video.srcObject = this.stream;
+      await video.play();
+      status.textContent = 'Hold the barcode steady inside the frame.';
+      const tick = async () => {
+        if (!this.stream) return;
+        try {
+          const codes = await det.detect(video);
+          for (const c of codes) {
+            const v = ISBN.clean(c.rawValue);
+            if (v.length === 13 && ISBN.valid13(v)) { this.close(); document.getElementById('search-q').value = v; runSearch(v); return; }
+            if (v.length === 13) status.textContent = 'That barcode isn’t an ISBN. Look for the one starting with 978 or 979.';
+          }
+        } catch (_) {}
+        this.timer = setTimeout(tick, 180);
+      };
+      tick();
+    } catch (err) {
+      status.textContent = err.name === 'NotAllowedError' ? 'The camera wasn’t allowed. You can allow it in Chrome’s site settings, or type the ISBN.' : (err.message || 'The camera couldn’t start. Type the ISBN instead.');
+    }
+  },
+  close() {
+    clearTimeout(this.timer);
+    if (this.stream) { this.stream.getTracks().forEach(t => t.stop()); this.stream = null; }
+    const dlg = document.getElementById('scan-dlg');
+    if (dlg.open) dlg.close();
+  }
+};
+
+// ── Library ────────────────────────────────────────────────────────────────
 function sortedFiltered() {
   let list = [...state.books];
-  const q = state.filterQ.toLowerCase();
-  if (q) list = list.filter(b => (b.title||'').toLowerCase().includes(q) || (b.author||'').toLowerCase().includes(q));
-  if (state.filterRating) list = list.filter(b => (b.rating || 0) >= state.filterRating);
-  if (state.filterLang) list = list.filter(b => (b.language||'') === state.filterLang);
-
-  const key = state.sortBy;
-  // Parse sort key: last segment is dir, rest is field
-  const parts = key.split('_');
-  const dir = parts.pop();          // 'asc' or 'desc'
-  const fld = parts.join('_');      // e.g. 'date_finished'
-
+  const q = Utils.fold(state.filterQ.trim());
+  if (q) {
+    const words = q.split(/\s+/);
+    list = list.filter(b => {
+      const hay = Utils.fold([b.title, b.author, b.mood, b.notes, b.warnings, b.series, ...(b.genre || []), ...(b.themes || [])].join(' '));
+      return words.every(w => hay.includes(w));
+    });
+  }
+  if (state.filterRating > 0) list = list.filter(b => (b.rating || 0) >= state.filterRating);
+  if (state.filterRating === -1) list = list.filter(b => !b.rating);
+  const by = state.sortBy;
+  const str = (a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' });
+  const surname = s => { const first = String(s || '').split(',')[0].trim(); const parts = first.split(/\s+/); return parts[parts.length - 1] + ' ' + first; };
   list.sort((a, b) => {
-    let va, vb;
-    if (fld === 'date_finished') { va = a.date_finished || ''; vb = b.date_finished || ''; }
-    else if (fld === 'date_added') { va = a.added_on || ''; vb = b.added_on || ''; }
-    else if (fld === 'rating') { va = a.rating || 0; vb = b.rating || 0; }
-    else if (fld === 'author') { va = (a.author||'').toLowerCase(); vb = (b.author||'').toLowerCase(); }
-    else if (fld === 'title') { va = (a.title||'').toLowerCase(); vb = (b.title||'').toLowerCase(); }
-    else { va = ''; vb = ''; }
-    if (va < vb) return dir === 'asc' ? -1 : 1;
-    if (va > vb) return dir === 'asc' ? 1 : -1;
-    return 0;
+    switch (by) {
+      case 'date_asc': return (a.date_finished || '9999').localeCompare(b.date_finished || '9999') || (a.added_on || '').localeCompare(b.added_on || '');
+      case 'added_desc': return (b.added_on || '').localeCompare(a.added_on || '');
+      case 'rating_desc': return (b.rating || 0) - (a.rating || 0) || (b.date_finished || '').localeCompare(a.date_finished || '');
+      case 'author_asc': return str(surname(a.author), surname(b.author)) || str(a.title || '', b.title || '');
+      case 'title_asc': return str((a.title || '').replace(/^(l'|le |la |les |un |une |the |a )/i, ''), (b.title || '').replace(/^(l'|le |la |les |un |une |the |a )/i, ''));
+      default: return (b.date_finished || '').localeCompare(a.date_finished || '') || (b.added_on || '').localeCompare(a.added_on || '');
+    }
   });
   return list;
 }
-
 function renderLibrary() {
-  const list = document.getElementById('books-list');
+  document.getElementById('view-list').classList.toggle('on', state.view === 'list');
+  document.getElementById('view-grid').classList.toggle('on', state.view === 'grid');
+  const el = document.getElementById('books-list');
+  if (!state.loaded && state.loadError) { el.innerHTML = `<div class="empty-state"><div class="big">📚</div>Your books didn’t load.<br><button class="btn btn-secondary btn-small" data-act="retry" style="margin-top:12px">Try again</button></div>`; return; }
   const books = sortedFiltered();
   if (!books.length) {
-    list.innerHTML = `<div class="empty-state"><div class="empty-icon">📚</div><div class="empty-text">${state.books.length ? 'No books match your filters.' : 'No books yet.<br>Add your first!'}</div></div>`;
+    el.innerHTML = `<div class="empty-state"><div class="big">📚</div>${state.books.length ? 'No books match.' : 'No books yet.'}</div>`;
     return;
   }
-  list.innerHTML = books.map(b => {
-    const img = b.cover_url
-      ? `<img class="bc-thumb" src="${e(b.cover_url)}" alt="" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">`
-      : '';
-    const ph = `<div class="bc-thumb-ph" style="${b.cover_url ? 'display:none' : ''}"></div>`;
-    const stars = b.rating ? `<span class="bc-stars">${'★'.repeat(b.rating)}</span>` : '';
-    return `<div class="book-card" data-id="${e(b.id)}">
-      ${img}${ph}
-      <div class="bc-info">
-        <div class="bc-title">${e(b.title)}</div>
-        <div class="bc-author">${e(b.author)}</div>
-      </div>
-      <div class="bc-meta">
-        <span class="bc-date">${e(b.date_finished||'')}</span>
-        ${stars}
-      </div>
-    </div>`;
-  }).join('');
+  const byYear = state.sortBy.startsWith('date');
+  let html = `<div class="lib-count">${books.length === state.books.length ? `${books.length} books` : `${books.length} of ${state.books.length} books`}</div>`;
+  const groups = [];
+  if (byYear) {
+    books.forEach(b => {
+      const y = Dates.year(b.date_finished) || 'No date';
+      if (!groups.length || groups[groups.length - 1].y !== y) groups.push({ y, items: [] });
+      groups[groups.length - 1].items.push(b);
+    });
+  } else groups.push({ y: null, items: books });
+  for (const g of groups) {
+    if (g.y) html += `<h2 class="year-head">${e(g.y)} <span>${g.items.length} book${g.items.length > 1 ? 's' : ''}</span></h2>`;
+    if (state.view === 'grid') {
+      html += `<div class="grid">${g.items.map(b => `<button class="grid-item" data-id="${e(b.id)}">${coverHTML(b, 'md')}<span class="gi-t">${e(b.title)}</span><span class="gi-s">${b.rating ? '★'.repeat(b.rating) : ''}</span></button>`).join('')}</div>`;
+    } else {
+      html += g.items.map(b => `<button class="book-card" data-id="${e(b.id)}">${coverHTML(b, 'sm')}
+        <div class="bc-info"><div class="bc-title">${e(b.title)}</div><div class="bc-author">${e(b.author)}</div>
+        <div class="bc-sub">${b.rating ? `<span class="stars-inline">${'★'.repeat(b.rating)}</span>` : ''}<span>${e(Dates.display(b.date_finished))}</span></div></div></button>`).join('');
+    }
+  }
+  el.innerHTML = html;
 }
 
-// ── Detail / Edit ────────────────────────────────────────────────────────
-function renderDetail(id, editMode) {
-  const book = state.books.find(b => b.id === id);
-  if (!book) { showScreen('library'); return; }
-  state.editingId = id;
-  state.editRating = book.rating || 0;
-  const pg = document.getElementById('detail-page');
-
-  const backBtn = `<button class="back-btn" id="d-back">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
-    Library
-  </button>`;
-
-  if (editMode) {
-    pg.innerHTML = `${backBtn}
-      <h1 class="page-title">Edit Book</h1>
-      <div id="d-error" class="error-banner"></div>
-      <div class="form-group"><label>Title</label><input type="text" id="e-title" value="${e(book.title||'')}"></div>
-      <div class="form-group"><label>Author</label><input type="text" id="e-author" value="${e(book.author||'')}"></div>
-      <div class="form-group"><label>Date Finished</label><input type="text" id="e-date" value="${e(book.date_finished||'')}"></div>
-      <div class="form-group"><label>Rating</label><div class="star-row" id="edit-stars">
-        ${[1,2,3,4,5].map(v => `<button class="star-btn${(book.rating||0)>=v?' on':''}" data-v="${v}" type="button">★</button>`).join('')}
-      </div></div>
-      <div class="form-group"><label>Language</label><input type="text" id="e-lang" value="${e(book.language||'fr')}" style="max-width:100px"></div>
-      <div class="form-group"><label>Original Language</label><input type="text" id="e-olang" value="${e(book.original_language||'fr')}" style="max-width:100px"></div>
-      <div class="form-group"><label>Genre <small style="color:var(--muted);font-weight:400">(comma-separated)</small></label><input type="text" id="e-genre" value="${e((book.genre||[]).join(', '))}"></div>
-      <div class="form-group"><label>Themes <small style="color:var(--muted);font-weight:400">(comma-separated)</small></label><input type="text" id="e-themes" value="${e((book.themes||[]).join(', '))}"></div>
-      <div class="form-group"><label>Mood</label><input type="text" id="e-mood" value="${e(book.mood||'')}"></div>
-      <div class="form-group"><label>Notes</label><textarea id="e-notes">${e(book.notes||'')}</textarea></div>
-      <div class="form-group"><label>Warnings</label><textarea id="e-warn">${e(book.warnings||'')}</textarea></div>
-      <div class="form-group"><label>Series</label><input type="text" id="e-series" value="${e(book.series||'')}"></div>
-      <div class="form-group"><label>Series Position</label><input type="number" id="e-spos" min="1" value="${book.series_position||''}" style="max-width:120px"></div>
-      <div class="form-group" style="flex-direction:row;align-items:center;gap:10px">
-        <input type="checkbox" id="e-rec" style="width:20px;height:20px;cursor:pointer" ${book.would_recommend?'checked':''}>
-        <label for="e-rec" style="font-size:15px;font-weight:400;cursor:pointer">Would recommend</label>
-      </div>
-      <div class="detail-actions">
-        <button class="btn btn-secondary" id="e-cancel">Cancel</button>
-        <button class="btn btn-primary" id="e-save">Save</button>
-      </div>
-      <div style="margin-top:12px">
-        <button class="btn btn-danger" style="width:100%" id="e-del">Delete Book</button>
-      </div>`;
-
-    wireStars('edit-stars', () => state.editRating, v => { state.editRating = v; });
-    document.getElementById('d-back').onclick = () => renderDetail(id, false);
-    document.getElementById('e-cancel').onclick = () => renderDetail(id, false);
-    document.getElementById('e-save').onclick = () => doEditSave(id);
-    document.getElementById('e-del').onclick = () => openDelete(id);
-  } else {
-    const cover = book.cover_url ? `<img class="detail-cover-img" src="${e(book.cover_url)}" alt="Couverture">` : '';
-    pg.innerHTML = `${backBtn}
-      ${cover}
-      <h1 class="detail-title">${e(book.title)}</h1>
-      <p class="detail-author">${e(book.author)}</p>
-      ${book.rating ? `<div class="detail-stars">${starsHtml(book.rating, 22)}</div>` : ''}
-      <div class="detail-section">
-        ${field('Date Finished', book.date_finished)}
-        ${field('Language', book.language)}
-        ${field('Original Language', book.original_language)}
-        ${field('Mood', book.mood)}
-        ${tagField('Genre', book.genre)}
-        ${tagField('Themes', book.themes)}
-        ${field('Notes', book.notes)}
-        ${field('Warnings', book.warnings)}
-        ${book.series ? field('Series', book.series + (book.series_position ? ` #${book.series_position}` : '')) : ''}
-        ${book.would_recommend != null ? field('Would Recommend', book.would_recommend ? 'Yes ✓' : 'No') : ''}
-        ${field('ISBN', book.isbn)}
-        ${field('Added On', book.added_on)}
-      </div>
-      <div class="detail-actions">
-        <button class="btn btn-secondary" id="d-edit">Edit</button>
-        <button class="btn btn-danger" id="d-del">Delete</button>
-      </div>`;
-
-    document.getElementById('d-back').onclick = () => showScreen('library');
-    document.getElementById('d-edit').onclick = () => renderDetail(id, true);
-    document.getElementById('d-del').onclick = () => openDelete(id);
-  }
-
-  // Show without nav
+// ── Detail & edit ──────────────────────────────────────────────────────────
+function showDetailScreen() {
   state.screen = 'detail';
-  document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
-  document.getElementById('screen-detail').classList.add('active');
+  document.querySelectorAll('.screen').forEach(el => el.classList.toggle('active', el.id === 'screen-detail'));
   document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
   document.body.classList.add('nav-hidden');
+  window.scrollTo(0, 0);
 }
-
+function field(label, value) {
+  if (value == null || value === '') return '';
+  return `<div class="df"><div class="df-label">${label}</div><div class="df-value">${e(String(value))}</div></div>`;
+}
+function tagField(label, arr) {
+  if (!arr || !arr.length) return '';
+  return `<div class="df"><div class="df-label">${label}</div><div class="tag-list">${arr.map(t => `<span class="tag">${e(t)}</span>`).join('')}</div></div>`;
+}
+function renderDetail(id) {
+  const b = state.books.find(x => x.id === id);
+  if (!b) { showScreen('library'); return; }
+  const pg = document.getElementById('detail-page');
+  const canWrite = Storage.canWrite() && state.loaded;
+  const langName = c => c ? (LANGS[c] || c) : '';
+  pg.innerHTML = `
+    <button class="back-btn" id="d-back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>Library</button>
+    <div class="detail-top">${coverHTML(b, 'lg')}
+      <div class="dt-info">
+        <h1 class="detail-title">${e(b.title)}</h1>
+        <div class="detail-author">${e(b.author)}</div>
+        ${b.rating ? `<div class="detail-stars" aria-label="${b.rating} out of 5">${starsText(b.rating)}</div>` : ''}
+        ${b.date_finished ? `<div class="detail-date">Finished ${e(Dates.display(b.date_finished))}</div>` : ''}
+        ${b.would_recommend ? '<span class="rec-pill">Would recommend</span>' : ''}
+      </div>
+    </div>
+    <div class="detail-section">
+      ${field('Notes', b.notes)}
+      ${field('Warnings', b.warnings)}
+      ${field('Mood', b.mood)}
+      ${tagField('Genre', b.genre)}
+      ${tagField('Themes', b.themes)}
+      ${b.series ? field('Series', b.series + (b.series_position ? ` #${b.series_position}` : '')) : ''}
+      ${b.language || b.original_language ? field('Language', b.language === b.original_language || !b.original_language ? langName(b.language) : `${langName(b.language)} (originally ${langName(b.original_language)})`) : ''}
+      ${field('ISBN', b.isbn)}
+      ${field('Added', Dates.display(b.added_on))}
+    </div>
+    ${canWrite ? `<div class="detail-actions"><button class="btn btn-primary" id="d-edit">Edit</button>${b.cover_url ? '' : '<button class="btn btn-secondary" id="d-cover">Find a cover</button>'}</div>` : ''}`;
+  document.getElementById('d-back').onclick = () => showScreen('library');
+  if (canWrite) {
+    document.getElementById('d-edit').onclick = () => renderEdit(id);
+    const dc = document.getElementById('d-cover');
+    if (dc) dc.onclick = async () => {
+      const url = await CoverPicker.open({ title: b.title, author: b.author, isbn: b.isbn });
+      if (url === undefined || url === null) return;
+      try { await commit(books => books.map(x => x.id === id ? { ...x, cover_url: url } : x)); toast('Cover saved.'); renderDetail(id); }
+      catch (err) { toast(err.message, 5000); }
+    };
+  }
+  showDetailScreen();
+}
+function renderEdit(id) {
+  const b = state.books.find(x => x.id === id);
+  if (!b) { showScreen('library'); return; }
+  state.editRating = b.rating || 0;
+  state.editCover = b.cover_url || null;
+  const pg = document.getElementById('detail-page');
+  pg.innerHTML = `
+    <button class="back-btn" id="e-back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>Cancel</button>
+    <h1 class="page-title">Edit book</h1>
+    <div id="e-banner" class="banner err"></div>
+    ${bookFormHTML('e', b, { open: true })}
+    <div class="detail-actions"><button class="btn btn-secondary" id="e-cancel">Cancel</button><button class="btn btn-primary" id="e-save">Save</button></div>
+    <div class="danger-zone"><button class="btn btn-danger btn-block" id="e-del">Delete this book</button></div>`;
+  wireBookForm('e', () => state.editCover, v => { state.editCover = v; }, { get: () => state.editRating, set: v => { state.editRating = v; } });
+  const back = () => renderDetail(id);
+  document.getElementById('e-back').onclick = back;
+  document.getElementById('e-cancel').onclick = back;
+  document.getElementById('e-save').onclick = () => doEditSave(id);
+  document.getElementById('e-del').onclick = () => openDelete(id);
+  showDetailScreen();
+}
 async function doEditSave(id) {
-  const idx = state.books.findIndex(b => b.id === id);
-  if (idx === -1) return;
+  const f = readBookForm('e');
+  if (!f.title || !f.author) { banner('e-banner', 'Title and author are needed.', 'err'); return; }
   const btn = document.getElementById('e-save');
-  btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span>';
-
-  const prev = state.books[idx];
-  const updated = {
-    ...prev,
-    title:            document.getElementById('e-title').value.trim(),
-    author:           document.getElementById('e-author').value.trim(),
-    date_finished:    document.getElementById('e-date').value.trim() || null,
-    rating:           state.editRating || null,
-    language:         document.getElementById('e-lang').value.trim() || null,
-    original_language: document.getElementById('e-olang').value.trim() || null,
-    genre:            Utils.tags(document.getElementById('e-genre').value),
-    themes:           Utils.tags(document.getElementById('e-themes').value),
-    mood:             document.getElementById('e-mood').value.trim() || null,
-    notes:            document.getElementById('e-notes').value.trim() || null,
-    warnings:         document.getElementById('e-warn').value.trim() || null,
-    series:           document.getElementById('e-series').value.trim() || null,
-    series_position:  parseInt(document.getElementById('e-spos').value) || null,
-    would_recommend:  document.getElementById('e-rec').checked ? true : null
+  busy(btn, true);
+  const changes = {
+    title: f.title, author: f.author, date_finished: f.date_finished, rating: state.editRating || null,
+    language: f.language, original_language: f.original_language, genre: f.genre, themes: f.themes, mood: f.mood,
+    notes: f.notes, warnings: f.warnings, series: f.series, series_position: f.series_position,
+    cover_url: Utils.httpsUrl(state.editCover), isbn: f.isbn
   };
-  state.books[idx] = updated;
-
   try {
-    state.sha = await GH.save(state.books, state.sha);
-    renderDetail(id, false);
+    await commit(books => {
+      if (!books.some(x => x.id === id)) throw new Error('This book was removed elsewhere, so the edit was not saved.');
+      return books.map(x => {
+        if (x.id !== id) return x;
+        const rec = f.recChecked ? true : (x.would_recommend === false ? false : null);
+        return { ...x, ...changes, would_recommend: rec };
+      });
+    });
+    toast('Saved.');
+    renderDetail(id);
   } catch (err) {
-    state.books[idx] = prev;
-    btn.disabled = false;
-    btn.textContent = 'Save';
-    document.getElementById('d-error').textContent = err.message;
-    document.getElementById('d-error').classList.add('visible');
+    busy(btn, false, 'Save');
+    banner('e-banner', err.message, 'err');
   }
 }
-
-// ── Delete ───────────────────────────────────────────────────────────────
 function openDelete(id) {
+  const b = state.books.find(x => x.id === id);
   state.pendingDeleteId = id;
+  document.getElementById('del-msg').textContent = `“${b ? b.title : 'This book'}” will be removed from your reading list.`;
   document.getElementById('del-dlg').showModal();
 }
 
-// ── Stats ────────────────────────────────────────────────────────────────
+// ── Stats ──────────────────────────────────────────────────────────────────
+function bars(rows, labelClass = '') {
+  const max = Math.max(1, ...rows.map(r => r[1]));
+  return rows.map(([l, c]) => `<div class="stat-row"><span class="stat-row-label ${labelClass}">${e(l)}</span><div class="stat-bar-wrap"><div class="stat-bar" style="width:${Math.round(c / max * 100)}%"></div></div><span class="stat-row-count">${c}</span></div>`).join('');
+}
 function renderStats() {
   const bks = state.books;
-  const rated = bks.filter(b => b.rating);
-
-  const yearMap = {};
-  bks.forEach(b => {
-    const y = (b.date_finished || '').slice(0, 4);
-    if (/^\d{4}$/.test(y)) yearMap[y] = (yearMap[y] || 0) + 1;
-  });
-  const years = Object.entries(yearMap).sort((a, b) => b[0].localeCompare(a[0]));
-  const maxY = Math.max(...years.map(([,v]) => v), 1);
-
-  const langMap = {};
-  bks.forEach(b => { if (b.language) langMap[b.language] = (langMap[b.language] || 0) + 1; });
-  const langs = Object.entries(langMap).sort((a, b) => b[1] - a[1]);
-
-  const avg = rated.length
-    ? (rated.reduce((s, b) => s + b.rating, 0) / rated.length).toFixed(1)
-    : null;
-
-  const authorMap = {};
-  bks.forEach(b => { if (b.author) authorMap[b.author] = (authorMap[b.author] || 0) + 1; });
-  const topAuthors = Object.entries(authorMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
-
   const body = document.getElementById('stats-body');
+  if (!bks.length) { body.innerHTML = '<div class="empty-state">No books yet.</div>'; return; }
+  const thisYear = String(new Date().getFullYear());
+  const lastYear = String(+thisYear - 1);
+  const yearMap = {};
+  bks.forEach(b => { const y = Dates.year(b.date_finished); if (y) yearMap[y] = (yearMap[y] || 0) + 1; });
+  const years = Object.entries(yearMap).sort((a, b) => b[0].localeCompare(a[0]));
+  const rated = bks.filter(b => b.rating);
+  const avg = rated.length ? (rated.reduce((s, b) => s + b.rating, 0) / rated.length).toFixed(1) : null;
+  const recs = bks.filter(b => b.would_recommend).length;
+  const count = (get) => { const m = new Map(); bks.forEach(b => (get(b) || []).forEach(v => { const k = String(v).trim(); if (!k) return; const lk = Utils.fold(k); const cur = m.get(lk) || [k, 0]; cur[1]++; m.set(lk, cur); })); return [...m.values()].sort((a, b) => b[1] - a[1]); };
+  const authors = count(b => b.author ? [b.author] : []).slice(0, 8);
+  const genres = count(b => b.genre).slice(0, 6);
+  const ratingDist = [5, 4, 3, 2, 1].map(r => [starsText(r).replace(/☆/g, ''), bks.filter(b => b.rating === r).length]).filter(r => r[1]);
+  // Books this year up to today vs the same point last year.
+  const today = Utils.today();
+  const sameDayLastYear = lastYear + today.slice(4);
+  const lastYearToDate = bks.filter(b => Dates.precision(b.date_finished) === 'day' && b.date_finished.startsWith(lastYear) && b.date_finished <= sameDayLastYear).length;
+  const lastYearHasDays = bks.some(b => Dates.precision(b.date_finished) === 'day' && b.date_finished.startsWith(lastYear));
   body.innerHTML = `
-    <div class="stat-card">
-      <div class="stat-label">Total Books</div>
-      <div class="stat-big">${bks.length}</div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-label">All books</div><div class="stat-big">${bks.length}</div></div>
+      <div class="stat-card"><div class="stat-label">In ${thisYear}</div><div class="stat-big">${yearMap[thisYear] || 0}</div>${lastYearHasDays ? `<div class="stat-sub">${lastYearToDate} by this date in ${lastYear}</div>` : ''}</div>
+      ${avg ? `<div class="stat-card"><div class="stat-label">Average rating</div><div class="stat-big">${avg}<small style="color:var(--gold)"> ★</small></div></div>` : ''}
+      <div class="stat-card"><div class="stat-label">Would recommend</div><div class="stat-big">${recs}</div></div>
     </div>
-    ${years.length ? `<div class="stat-card">
-      <div class="stat-label">Books Per Year</div>
-      ${years.map(([y, c]) => `<div class="stat-row">
-        <span class="stat-row-label">${y}</span>
-        <div class="stat-bar-wrap"><div class="stat-bar" style="width:${Math.round(c/maxY*100)}%"></div></div>
-        <span class="stat-row-count">${c}</span>
-      </div>`).join('')}
-    </div>` : ''}
-    ${langs.length ? `<div class="stat-card">
-      <div class="stat-label">Languages</div>
-      ${langs.map(([l, c]) => `<div class="stat-row">
-        <span class="stat-row-label">${e(l)}</span>
-        <span class="stat-row-count">${c}</span>
-      </div>`).join('')}
-    </div>` : ''}
-    ${avg ? `<div class="stat-card">
-      <div class="stat-label">Average Rating</div>
-      <div class="stat-big" style="font-size:32px">${avg} <span style="color:#f59e0b;font-size:26px">★</span></div>
-    </div>` : ''}
-    ${topAuthors.length ? `<div class="stat-card">
-      <div class="stat-label">Top Authors</div>
-      ${topAuthors.map(([a, c]) => `<div class="stat-row">
-        <span class="stat-row-label">${e(a)}</span>
-        <span class="stat-row-count">${c}</span>
-      </div>`).join('')}
-    </div>` : ''}
-  `;
+    ${years.length ? `<div class="stat-card"><div class="stat-label">Books per year</div>${bars(years, 'w')}</div>` : ''}
+    ${ratingDist.length ? `<div class="stat-card"><div class="stat-label">Ratings</div>${bars(ratingDist)}</div>` : ''}
+    ${authors.length ? `<div class="stat-card"><div class="stat-label">Most read authors</div>${bars(authors)}</div>` : ''}
+    ${genres.length ? `<div class="stat-card"><div class="stat-label">Genres</div>${bars(genres)}</div>` : ''}
+    ${state.lastUpdated ? `<p class="hint" style="text-align:center;margin-top:6px">List last saved ${e(Dates.display(state.lastUpdated))}</p>` : ''}`;
 }
 
-// ── Init ─────────────────────────────────────────────────────────────────
+// ── Settings ───────────────────────────────────────────────────────────────
+function fillSettings() {
+  const s = Storage.settings();
+  document.getElementById('s-pat').value = s.pat;
+  document.getElementById('s-user').value = s.username;
+  document.getElementById('s-repo').value = s.repo;
+  document.getElementById('s-gbooks').value = s.booksKey;
+  document.querySelectorAll('[data-live-only]').forEach(el => { el.hidden = IS_PREVIEW; });
+  document.querySelectorAll('[data-preview-only]').forEach(el => { el.hidden = !IS_PREVIEW; });
+  document.getElementById('s-save-btn').textContent = IS_PREVIEW ? 'Save search key' : 'Save and test';
+  banner('s-banner', '');
+  applyTheme();
+}
+async function saveSettings() {
+  const btn = document.getElementById('s-save-btn');
+  Storage.s('bt_gbooks', document.getElementById('s-gbooks').value.trim());
+  if (IS_PREVIEW) { banner('s-banner', 'Saved on this phone, for this preview only.', 'ok'); return; }
+  const pat = document.getElementById('s-pat').value.trim();
+  const username = document.getElementById('s-user').value.trim();
+  const repo = document.getElementById('s-repo').value.trim();
+  Storage.s('bt_pat', pat); Storage.s('bt_user', username); Storage.s('bt_repo', repo);
+  busy(btn, true, 'Testing…');
+  try {
+    await loadBooks();
+    if (state.loadError) throw new Error(state.loadError);
+    const keyMsg = await testGoogleKey();
+    banner('s-banner', `${Storage.canWrite() ? 'Connected and ready to save.' : 'Showing your books read-only (no token).'} ${state.books.length} books loaded.${keyMsg}`, 'ok');
+  } catch (err) {
+    banner('s-banner', `Couldn’t connect: ${err.message}`, 'err');
+  }
+  busy(btn, false, 'Save and test');
+}
+async function testGoogleKey() {
+  if (!Storage.settings().booksKey) return '';
+  try { await Lookup.google('isbn:9782070360024', { max: 1 }); return ' Google Books key works.'; }
+  catch (err) { return ` Google Books key: ${err.message}`; }
+}
+function exportBooks() {
+  const payload = { last_updated: state.lastUpdated || Utils.today(), books: state.books };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `books-${Utils.today()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+// ── Loading ────────────────────────────────────────────────────────────────
+async function loadBooks() {
+  try {
+    const r = await GH.fetch();
+    state.books = r.books; state.sha = r.sha; state.lastUpdated = r.lastUpdated;
+    state.loaded = true; state.loadError = null;
+  } catch (err) {
+    state.loaded = false; state.loadError = err.message || 'unknown error';
+  }
+  updateModeBar();
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────
 async function init() {
-  // Settings show/hide password toggles
-  document.querySelectorAll('.show-hide-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const inp = document.getElementById(btn.dataset.for);
-      inp.type = inp.type === 'password' ? 'text' : 'password';
-      btn.textContent = inp.type === 'password' ? 'show' : 'hide';
-    });
+  applyTheme();
+  matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTheme);
+  document.getElementById('preview-badge').hidden = !IS_PREVIEW;
+  document.getElementById('scan-btn').hidden = !Scanner.supported;
+
+  document.querySelectorAll('.show-hide-btn').forEach(btn => btn.addEventListener('click', () => {
+    const inp = document.getElementById(btn.dataset.for);
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    btn.textContent = inp.type === 'password' ? 'Show' : 'Hide';
+  }));
+  document.querySelectorAll('#theme-seg button').forEach(b => b.addEventListener('click', () => { Storage.s('bt_theme', b.dataset.t); applyTheme(); }));
+  document.getElementById('s-save-btn').addEventListener('click', saveSettings);
+  document.getElementById('s-export').addEventListener('click', exportBooks);
+  document.getElementById('settings-back').addEventListener('click', () => showScreen(state.prevScreen || 'library'));
+  document.getElementById('settings-btn').addEventListener('click', () => { if (state.screen !== 'settings') state.prevScreen = state.screen === 'detail' ? 'library' : state.screen; showScreen('settings'); });
+  document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => showScreen(btn.dataset.s)));
+  document.addEventListener('click', async ev => {
+    const act = ev.target.closest('[data-act]');
+    if (!act) return;
+    if (act.dataset.act === 'settings') showScreen('settings');
+    if (act.dataset.act === 'retry') { await loadBooks(); if (state.screen === 'library') renderLibrary(); }
   });
 
-  // Settings save
-  document.getElementById('s-save-btn').addEventListener('click', async () => {
-    const pat      = document.getElementById('s-pat').value.trim();
-    const username = document.getElementById('s-user').value.trim();
-    const repo     = document.getElementById('s-repo').value.trim();
-    const booksKey = document.getElementById('s-gbooks').value.trim();
-    const errEl = document.getElementById('s-error');
-    const okEl  = document.getElementById('s-success');
-    errEl.classList.remove('visible');
-    okEl.classList.remove('visible');
-    if (!pat || !username || !repo) {
-      errEl.textContent = 'Token, username, and repo name are required.';
-      errEl.classList.add('visible');
-      return;
-    }
-    Storage.save({ pat, username, repo, booksKey });
-    const btn = document.getElementById('s-save-btn');
-    btn.disabled = true;
-    btn.innerHTML = '<span class="spinner"></span> Testing…';
-    try {
-      const result = await GH.fetch();
-      state.books = result.books;
-      state.sha   = result.sha;
-      okEl.textContent = `✓ Connected — ${state.books.length} book${state.books.length !== 1 ? 's' : ''} loaded.`;
-      okEl.classList.add('visible');
-      btn.disabled = false;
-      btn.textContent = 'Save & Test Connection';
-      setTimeout(() => showScreen(state.prevScreen || 'add'), 900);
-    } catch (err) {
-      btn.disabled = false;
-      btn.textContent = 'Save & Test Connection';
-      errEl.textContent = `Connection failed: ${err.message}`;
-      errEl.classList.add('visible');
-    }
-  });
-
-  // Settings back button
-  document.getElementById('settings-back').addEventListener('click', () => {
-    if (Storage.configured()) showScreen(state.prevScreen || 'add');
-  });
-
-  // Gear icon opens settings
-  document.getElementById('settings-btn').addEventListener('click', () => {
-    const s = Storage.settings();
-    document.getElementById('s-pat').value      = s.pat;
-    document.getElementById('s-user').value     = s.username;
-    document.getElementById('s-repo').value     = s.repo;
-    document.getElementById('s-gbooks').value   = s.booksKey;
-    document.getElementById('s-error').classList.remove('visible');
-    document.getElementById('s-success').classList.remove('visible');
-    state.prevScreen = state.screen;
-    showScreen('settings');
-  });
-
-  // Bottom nav
-  document.querySelectorAll('.nav-tab').forEach(btn => {
-    btn.addEventListener('click', () => showScreen(btn.dataset.s));
-  });
-
-  // Expander
-  document.getElementById('expander-btn').addEventListener('click', () => {
-    document.getElementById('expander-body').classList.toggle('open');
-    document.getElementById('expander-btn').classList.toggle('open');
-  });
-
-  // Add form stars
-  wireStars('add-stars', () => state.addRating, v => { state.addRating = v; });
-
-  // Save book
-  document.getElementById('save-btn').addEventListener('click', doSave);
-
-  // FR toggle
-  document.getElementById('fr-toggle').addEventListener('click', () => {
-    state.langFr = !state.langFr;
-    document.getElementById('fr-toggle').classList.toggle('off', !state.langFr);
-  });
-
-  // Search
-  document.getElementById('search-q').addEventListener('input', e => {
+  // Add
+  document.getElementById('save-btn').addEventListener('click', doSaveNew);
+  const sq = document.getElementById('search-q');
+  sq.addEventListener('input', () => {
     clearTimeout(state.searchTimer);
-    const val = e.target.value.trim();
-    if (val.length < 3) { document.getElementById('search-results').classList.remove('visible'); return; }
-    state.searchTimer = setTimeout(async () => {
-      try {
-        const results = await Books.search(val, state.langFr);
-        renderSearchResults(results);
-      } catch (_) {}
-    }, 500);
+    const v = sq.value.trim();
+    if (!v) { state.searchSeq++; setSearchStatus(''); document.getElementById('search-results').classList.remove('visible'); return; }
+    // Wait for a whole ISBN before looking it up; titles search as you pause.
+    const digits = /^[\d\s\-–.Xx]+$/.test(v);
+    if (digits && !ISBN.looksLike(v)) { setSearchStatus(''); return; }
+    if (v.length < 3) return;
+    state.searchTimer = setTimeout(() => runSearch(v), digits ? 50 : 650);
   });
-  document.getElementById('search-q').addEventListener('keydown', ev => {
+  sq.addEventListener('keydown', ev => {
+    if (ev.key === 'Enter') { ev.preventDefault(); clearTimeout(state.searchTimer); runSearch(); sq.blur(); }
     if (ev.key === 'Escape') document.getElementById('search-results').classList.remove('visible');
   });
+  document.getElementById('search-go').addEventListener('click', () => { clearTimeout(state.searchTimer); runSearch(); });
+  document.getElementById('fr-only').addEventListener('change', () => { if (sq.value.trim()) runSearch(); });
+  document.getElementById('search-results').addEventListener('click', ev => {
+    const r = ev.target.closest('.result');
+    if (r) pickResult(document.getElementById('search-results')._data[Number(r.dataset.i)]);
+  });
+  document.getElementById('scan-btn').addEventListener('click', () => Scanner.open());
+  document.getElementById('scan-cancel').addEventListener('click', () => Scanner.close());
+  document.getElementById('scan-dlg').addEventListener('close', () => Scanner.close());
 
-  // Library controls
-  document.getElementById('lib-q').addEventListener('input', ev => {
-    state.filterQ = ev.target.value;
-    renderLibrary();
-  });
-  document.getElementById('lib-sort').addEventListener('change', ev => {
-    state.sortBy = ev.target.value;
-    renderLibrary();
-  });
-  document.getElementById('lib-rating').addEventListener('change', ev => {
-    state.filterRating = parseInt(ev.target.value) || 0;
-    renderLibrary();
-  });
-  document.getElementById('lib-lang').addEventListener('change', ev => {
-    state.filterLang = ev.target.value;
-    renderLibrary();
-  });
+  // Library
+  document.getElementById('lib-q').addEventListener('input', ev => { state.filterQ = ev.target.value; renderLibrary(); });
+  document.getElementById('lib-sort').addEventListener('change', ev => { state.sortBy = ev.target.value; renderLibrary(); });
+  document.getElementById('lib-rating').addEventListener('change', ev => { state.filterRating = parseInt(ev.target.value, 10) || 0; renderLibrary(); });
+  document.getElementById('view-list').addEventListener('click', () => { state.view = 'list'; Storage.s('bt_view', 'list'); renderLibrary(); });
+  document.getElementById('view-grid').addEventListener('click', () => { state.view = 'grid'; Storage.s('bt_view', 'grid'); renderLibrary(); });
   document.getElementById('books-list').addEventListener('click', ev => {
-    const card = ev.target.closest('.book-card');
-    if (card) renderDetail(card.dataset.id, false);
+    const card = ev.target.closest('[data-id]');
+    if (card) renderDetail(card.dataset.id);
   });
 
-  // Delete dialog
-  document.getElementById('del-cancel').addEventListener('click', () => {
-    document.getElementById('del-dlg').close();
-    state.pendingDeleteId = null;
-  });
+  // Delete
+  document.getElementById('del-cancel').addEventListener('click', () => { document.getElementById('del-dlg').close(); state.pendingDeleteId = null; });
   document.getElementById('del-confirm').addEventListener('click', async () => {
-    document.getElementById('del-dlg').close();
+    const btn = document.getElementById('del-confirm');
     const id = state.pendingDeleteId;
-    state.pendingDeleteId = null;
     if (!id) return;
-    state.books = state.books.filter(b => b.id !== id);
-    try { state.sha = await GH.save(state.books, state.sha); } catch (_) {}
-    showScreen('library');
+    busy(btn, true);
+    try {
+      await commit(books => books.filter(b => b.id !== id));
+      document.getElementById('del-dlg').close();
+      state.pendingDeleteId = null;
+      toast('Deleted.');
+      showScreen('library');
+    } catch (err) {
+      document.getElementById('del-dlg').close();
+      toast(`Not deleted: ${err.message}`, 5000);
+    }
+    busy(btn, false, 'Delete');
   });
 
-  // Boot
-  const overlay = document.getElementById('load-overlay');
-  if (!Storage.configured()) {
-    overlay.classList.add('hidden');
-    document.getElementById('settings-back').style.display = 'none';
-    showScreen('settings');
-    return;
-  }
+  window.addEventListener('pageshow', ev => { if (ev.persisted) updateModeBar(); });
+  window.addEventListener('resize', () => updateModeBar());
 
-  // Pre-fill settings form
-  const s = Storage.settings();
-  document.getElementById('s-pat').value    = s.pat;
-  document.getElementById('s-user').value   = s.username;
-  document.getElementById('s-repo').value   = s.repo;
-  document.getElementById('s-gbooks').value = s.booksKey;
-
-  try {
-    const result = await GH.fetch();
-    state.books = result.books;
-    state.sha   = result.sha;
-  } catch (_) {}
-
-  document.getElementById('f-date').value = Utils.year();
-  overlay.classList.add('hidden');
-  showScreen('add');
+  await loadBooks();
+  document.getElementById('load-overlay').classList.add('hidden');
+  if (!IS_PREVIEW && !Storage.canWrite() && !state.loaded) { showScreen('settings'); return; }
+  showScreen(Storage.canWrite() && state.loaded ? 'add' : 'library');
 }
 
 init();
