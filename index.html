@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -60,8 +60,8 @@
       color-scheme: light;
     }
     :root {
-      --font-serif: 'Fraunces', Georgia, serif;
-      --font-sans: 'DM Sans', system-ui, sans-serif;
+      --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-sans: 'Inter', system-ui, sans-serif;
       --radius: 14px;
       --radius-sm: 10px;
       --nav-h: 64px;
@@ -91,7 +91,7 @@
       display: flex; align-items: center; justify-content: space-between;
       z-index: 200;
     }
-    .app-name { font-family: var(--font-serif); font-weight: 700; font-size: 21px; color: #f3ede4; letter-spacing: -0.3px; display: flex; align-items: center; gap: 8px; }
+    .app-name { font-family: var(--font-display); font-weight: 700; font-size: 21px; color: #f3ede4; letter-spacing: -0.3px; display: flex; align-items: center; gap: 8px; }
     .app-name .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); display: inline-block; }
     .badge { font-family: var(--font-sans); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 99px; background: var(--accent); color: var(--accent-ink); }
     .icon-btn {
@@ -119,7 +119,7 @@
     .screen { display: none; }
     .screen.active { display: block; }
     .page { padding: 18px 16px 28px; max-width: 560px; margin: 0 auto; }
-    .page-title { font-family: var(--font-serif); font-size: 28px; font-weight: 700; letter-spacing: -0.4px; margin-bottom: 16px; }
+    .page-title { font-family: var(--font-display); font-size: 28px; font-weight: 700; letter-spacing: -0.4px; margin-bottom: 16px; }
     .page-sub { color: var(--muted); font-size: 14px; margin: -10px 0 16px; }
 
     /* ── Bottom nav ─────────────────────────────────────────── */
@@ -217,7 +217,7 @@
     .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .cover .ph {
       position: absolute; inset: 0; padding: 10% 9%; display: flex; flex-direction: column; justify-content: space-between;
-      color: rgba(255,248,238,.92); font-family: var(--font-serif); overflow: hidden;
+      color: rgba(255,248,238,.92); font-family: var(--font-display); overflow: hidden;
     }
     .cover .ph-t { font-weight: 600; line-height: 1.12; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; word-break: break-word; }
     .cover .ph-a { font-family: var(--font-sans); opacity: .78; line-height: 1.15; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
@@ -294,12 +294,12 @@
     .view-toggle button.on { background: var(--surface-2); color: var(--accent); }
     .view-toggle svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.9; }
     .lib-count { font-size: 13px; color: var(--faint); margin-bottom: 4px; }
-    .year-head { font-family: var(--font-serif); font-size: 19px; font-weight: 600; margin: 18px 0 6px; display: flex; align-items: baseline; gap: 8px; }
+    .year-head { font-family: var(--font-display); font-size: 19px; font-weight: 600; margin: 18px 0 6px; display: flex; align-items: baseline; gap: 8px; }
     .year-head span { font-family: var(--font-sans); font-size: 13px; color: var(--faint); font-weight: 500; }
     .book-card { display: flex; align-items: center; gap: 13px; padding: 10px 2px; border-bottom: 1px solid var(--border); cursor: pointer; background: none; border-left: none; border-right: none; border-top: none; width: 100%; text-align: left; }
     .book-card:active { opacity: .65; }
     .bc-info { flex: 1; min-width: 0; }
-    .bc-title { font-family: var(--font-serif); font-weight: 600; font-size: 16px; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .bc-title { font-family: var(--font-display); font-weight: 600; font-size: 16px; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
     .bc-author { font-size: 13.5px; color: var(--muted); margin-top: 1px; }
     .bc-sub { font-size: 12.5px; color: var(--faint); margin-top: 2px; display: flex; gap: 8px; align-items: center; }
     .stars-inline { color: var(--gold); letter-spacing: 1px; }
@@ -314,7 +314,7 @@
     .back-btn { display: inline-flex; align-items: center; gap: 4px; background: none; border: none; cursor: pointer; color: var(--accent); font-size: 15px; font-weight: 600; padding: 0; margin-bottom: 14px; min-height: 44px; }
     .detail-top { display: flex; gap: 16px; align-items: flex-end; margin-bottom: 18px; }
     .detail-top .dt-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-    .detail-title { font-family: var(--font-serif); font-size: 24px; font-weight: 700; line-height: 1.15; letter-spacing: -0.3px; word-break: break-word; }
+    .detail-title { font-family: var(--font-display); font-size: 24px; font-weight: 700; line-height: 1.15; letter-spacing: -0.3px; word-break: break-word; }
     .detail-author { font-size: 16px; color: var(--muted); }
     .detail-stars { font-size: 22px; color: var(--gold); letter-spacing: 1px; }
     .detail-date { font-size: 14px; color: var(--muted); }
@@ -334,7 +334,7 @@
     .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px; }
     .stat-grid .stat-card { margin-bottom: 0; }
     .stat-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); font-weight: 600; margin-bottom: 6px; }
-    .stat-big { font-family: var(--font-serif); font-size: 34px; font-weight: 700; line-height: 1.1; }
+    .stat-big { font-family: var(--font-display); font-size: 34px; font-weight: 700; line-height: 1.1; }
     .stat-big small { font-size: 14px; font-family: var(--font-sans); color: var(--muted); font-weight: 500; }
     .stat-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
     .stat-row { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: 14px; }
@@ -346,7 +346,7 @@
 
     /* ── Settings ───────────────────────────────────────────── */
     .set-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
-    .set-section h2 { font-family: var(--font-serif); font-size: 18px; font-weight: 600; margin-bottom: 12px; }
+    .set-section h2 { font-family: var(--font-display); font-size: 18px; font-weight: 600; margin-bottom: 12px; }
     .token-wrap { position: relative; }
     .token-wrap input { padding-right: 64px; }
     .show-hide-btn { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--muted); font-size: 13px; font-weight: 600; padding: 4px 8px; min-height: 36px; }
@@ -358,7 +358,7 @@
     }
     dialog::backdrop { background: rgba(5,8,12,.6); }
     dialog.sheet { margin: auto auto 0; width: 100%; max-width: 560px; border-radius: 18px 18px 0 0; max-height: 86dvh; overflow-y: auto; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
-    .dlg-title { font-family: var(--font-serif); font-size: 20px; font-weight: 600; margin-bottom: 6px; }
+    .dlg-title { font-family: var(--font-display); font-size: 20px; font-weight: 600; margin-bottom: 6px; }
     .dlg-msg { font-size: 14.5px; color: var(--muted); margin-bottom: 18px; }
     .dlg-actions { display: flex; gap: 10px; }
     .dlg-actions .btn { flex: 1; }
