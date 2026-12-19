@@ -451,7 +451,7 @@
               <button id="view-grid" aria-label="Covers"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="9" rx="1"/><rect x="3" y="15" width="7" height="6" rx="1"/><rect x="14" y="15" width="7" height="6" rx="1"/></svg></button>
             </div>
           </div>
-          <label class="toggle lib-owned"><input type="checkbox" id="lib-owned"><span class="sw"></span>Only books I own</label>
+          <label class="toggle lib-owned"><input type="checkbox" id="lib-owned"><span class="sw"></span>Only audiobooks I own</label>
         </div>
         <div id="books-list"></div>
       </div>
@@ -578,7 +578,7 @@
 // ── Constants ──────────────────────────────────────────────────────────────
 const DEFAULT_USER = 'nademurray';
 const DEFAULT_REPO = 'book-tracker';
-const BOOK_FIELDS = ['id','title','author','date_finished','rating','language','original_language','genre','themes','mood','notes','warnings','series','series_position','would_recommend','cover_url','google_books_id','isbn','added_on','owned'];
+const BOOK_FIELDS = ['id','title','author','date_finished','rating','language','original_language','genre','themes','mood','notes','warnings','series','series_position','would_recommend','cover_url','google_books_id','isbn','added_on','audiobook_owned'];
 const LANGS = { fr: 'French', en: 'English', es: 'Spanish', it: 'Italian', de: 'German', pt: 'Portuguese', ar: 'Arabic', ja: 'Japanese' };
 const OL_LANG = { fre: 'fr', fra: 'fr', eng: 'en', spa: 'es', ita: 'it', ger: 'de', deu: 'de', por: 'pt', ara: 'ar', jpn: 'ja' };
 
@@ -1091,7 +1091,7 @@ function bookFormHTML(px, b, { open = false } = {}) {
       <div class="star-row" id="${px}-stars">${[1, 2, 3, 4, 5].map(v => `<button class="star-btn" data-v="${v}" type="button" aria-label="${v} star${v > 1 ? 's' : ''}">★</button>`).join('')}</div>
     </div>
     <div class="form-group"><label class="toggle"><input type="checkbox" id="${px}-rec" ${b.would_recommend ? 'checked' : ''}><span class="sw"></span>Would recommend</label></div>
-    <div class="form-group"><label class="toggle"><input type="checkbox" id="${px}-own" ${b.owned ? 'checked' : ''}><span class="sw"></span>I own it</label></div>
+    <div class="form-group"><label class="toggle"><input type="checkbox" id="${px}-own" ${b.audiobook_owned ? 'checked' : ''}><span class="sw"></span>I own audiobook</label></div>
     <div class="form-group"><span class="label">Cover</span>
       <div class="cover-row"><div id="${px}-cover-prev">${coverHTML(b, 'sm')}</div>
         <div class="cr-actions"><button type="button" class="link-btn" id="${px}-cover-find">Find a cover</button><button type="button" class="link-btn" id="${px}-cover-clear" ${b.cover_url ? '' : 'hidden'} style="color:var(--muted)">Remove cover</button></div>
@@ -1196,7 +1196,7 @@ function renderAddForm(b) {
 }
 function readFormAsBook(px) {
   const f = readBookForm(px);
-  return { ...f, rating: state.addRating, would_recommend: f.recChecked || null, owned: f.ownChecked };
+  return { ...f, rating: state.addRating, would_recommend: f.recChecked || null, audiobook_owned: f.ownChecked };
 }
 function setSearchStatus(msg, kind) {
   const el = document.getElementById('search-status');
@@ -1266,7 +1266,7 @@ async function doSaveNew() {
     isbn: f.isbn,
     added_on: Utils.today()
   };
-  if (f.ownChecked) book.owned = true; // only written when ticked; a missing field means not owned
+  if (f.ownChecked) book.audiobook_owned = true; // only written when ticked; a missing field means not owned
   try {
     await commit(books => [book, ...books]);
     toast(`Saved “${book.title}”.`);
@@ -1384,7 +1384,7 @@ function sortedFiltered() {
   }
   if (state.filterRating > 0) list = list.filter(b => (b.rating || 0) >= state.filterRating);
   if (state.filterRating === -1) list = list.filter(b => !b.rating);
-  if (state.filterOwned) list = list.filter(b => b.owned === true);
+  if (state.filterOwned) list = list.filter(b => b.audiobook_owned === true);
   const by = state.sortBy;
   const str = (a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' });
   const surname = s => { const first = String(s || '').split(',')[0].trim(); const parts = first.split(/\s+/); return parts[parts.length - 1] + ' ' + first; };
@@ -1407,7 +1407,7 @@ function renderLibrary() {
   if (!state.loaded && state.loadError) { el.innerHTML = `<div class="empty-state"><div class="big">📚</div>Your books didn’t load.<br><button class="btn btn-secondary btn-small" data-act="retry" style="margin-top:12px">Try again</button></div>`; return; }
   const books = sortedFiltered();
   if (!books.length) {
-    el.innerHTML = `<div class="empty-state"><div class="big">📚</div>${state.filterOwned && !state.books.some(b => b.owned) ? 'No books are marked “I own it” yet. Tick it on a book’s Edit page.' : state.books.length ? 'No books match.' : 'No books yet.'}</div>`;
+    el.innerHTML = `<div class="empty-state"><div class="big">📚</div>${state.filterOwned && !state.books.some(b => b.audiobook_owned) ? 'No books are marked “I own audiobook” yet. Switch it on in a book’s Edit page.' : state.books.length ? 'No books match.' : 'No books yet.'}</div>`;
     return;
   }
   const byYear = state.sortBy.startsWith('date');
@@ -1464,7 +1464,7 @@ function renderDetail(id) {
         <div class="detail-author">${e(b.author)}</div>
         ${b.rating ? `<div class="detail-stars" aria-label="${b.rating} out of 5">${starsText(b.rating)}</div>` : ''}
         ${b.date_finished ? `<div class="detail-date">Finished ${e(Dates.display(b.date_finished))}</div>` : ''}
-        ${b.would_recommend || b.owned ? `<div class="pills">${b.would_recommend ? '<span class="rec-pill">Would recommend</span>' : ''}${b.owned ? '<span class="rec-pill own-pill">I own it</span>' : ''}</div>` : ''}
+        ${b.would_recommend || b.audiobook_owned ? `<div class="pills">${b.would_recommend ? '<span class="rec-pill">Would recommend</span>' : ''}${b.audiobook_owned ? '<span class="rec-pill own-pill">I own audiobook</span>' : ''}</div>` : ''}
       </div>
     </div>
     ${canWrite ? `<div class="detail-actions"><button class="btn btn-primary" id="d-edit">Edit</button>${b.cover_url ? '' : '<button class="btn btn-secondary" id="d-cover">Find a cover</button>'}</div>` : ''}
@@ -1533,7 +1533,7 @@ async function doEditSave(id) {
         if (x.id !== id) return x;
         const rec = f.recChecked ? true : (x.would_recommend === false ? false : null);
         const out = { ...x, ...changes, would_recommend: rec };
-        if (f.ownChecked) out.owned = true; else delete out.owned; // missing means not owned
+        if (f.ownChecked) out.audiobook_owned = true; else delete out.audiobook_owned; // missing means not owned
         return out;
       });
     });
