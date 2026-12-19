@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-05",
+  "last_updated": "2026-12-19",
   "books": [
     {
       "id": "6mwooi",
@@ -294,7 +294,8 @@
       "cover_url": null,
       "google_books_id": null,
       "isbn": null,
-      "added_on": "2026-06-21"
+      "added_on": "2026-06-21",
+      "audiobook_owned": true
     },
     {
       "id": "z5z2ny",
@@ -315,7 +316,8 @@
       "cover_url": null,
       "google_books_id": null,
       "isbn": null,
-      "added_on": "2026-06-21"
+      "added_on": "2026-06-21",
+      "audiobook_owned": true
     },
     {
       "id": "k9t31p",
@@ -960,7 +962,8 @@
       "cover_url": null,
       "google_books_id": null,
       "isbn": null,
-      "added_on": "2026-06-06"
+      "added_on": "2026-06-06",
+      "audiobook_owned": true
     },
     {
       "id": "8gavg6",
@@ -1785,7 +1788,8 @@
       "cover_url": null,
       "google_books_id": null,
       "isbn": null,
-      "added_on": "2026-03-26"
+      "added_on": "2026-03-26",
+      "audiobook_owned": true
     },
     {
       "id": "z9tjux",
@@ -1932,7 +1936,8 @@
       "cover_url": null,
       "google_books_id": null,
       "isbn": null,
-      "added_on": "2026-03-21"
+      "added_on": "2026-03-21",
+      "audiobook_owned": true
     }
   ]
 }
