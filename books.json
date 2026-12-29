@@ -1,6 +1,34 @@
 {
-  "last_updated": "2026-12-19",
+  "last_updated": "2026-12-29",
   "books": [
+    {
+      "id": "xkzyk5",
+      "title": "Ce que je sais de toi",
+      "author": "Éric Chacour",
+      "date_finished": "2026-12-29",
+      "rating": 5,
+      "language": "fr",
+      "original_language": "fr",
+      "genre": [
+        "Roman"
+      ],
+      "themes": [
+        "L'amour",
+        "l'adolescence",
+        "rapport entre fils et père"
+      ],
+      "mood": "Reflective, quiet, searching",
+      "notes": "The intrigue that propelled this very quiet, internal story where what is not said is much of the story. The unspoken tenderness. The writing style.",
+      "warnings": null,
+      "series": null,
+      "series_position": null,
+      "would_recommend": true,
+      "cover_url": "https://covers.openlibrary.org/b/id/13122506-M.jpg",
+      "google_books_id": null,
+      "isbn": null,
+      "added_on": "2026-12-29",
+      "audiobook_owned": true
+    },
     {
       "id": "6mwooi",
       "title": "La première phrase du premier livre",
